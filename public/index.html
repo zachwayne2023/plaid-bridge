@@ -435,6 +435,29 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 .acrow .n{font-weight:500}.acrow .s{font-size:12.5px;color:var(--mute)}
 .acrow select{grid-column:2/-1;margin-top:2px}
 @media(min-width:700px){.acrow{grid-template-columns:38px minmax(0,1fr) 120px 240px}.acrow select{grid-column:auto;margin:0}}
+.wealth .ch{flex-wrap:wrap}
+.wseg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.wseg::-webkit-scrollbar{display:none}
+.wseg button{white-space:nowrap}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr);gap:18px}}
+.wbig{font-size:clamp(36px,5.4vw,56px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.wbig.neg{color:var(--red2)}
+.wnote{font-size:14.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+.wnote b{color:var(--text);font-weight:500}
+.vs{margin-top:18px;display:grid;gap:10px}
+.vs .r{display:grid;grid-template-columns:86px minmax(0,1fr) 110px;gap:12px;align-items:center;font-size:14px}
+.vs .r .t{height:14px;border-radius:7px;background:rgba(255,255,255,.06);overflow:hidden}
+.vs .r .t i{display:block;height:100%;border-radius:7px;transition:width .9s cubic-bezier(.2,.75,.2,1)}
+.vs .r .a{text-align:right;font-weight:600}
+.wrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--edge)}
+.wrow:last-child{border-bottom:0}
+.wrow .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wrow .s{font-size:12.5px;color:var(--mute)}
+.wrow .ed{min-height:38px;padding:4px 8px}
+.wrow .dol .ed{padding-left:20px;text-align:right;width:130px;font-weight:600}
+.wh{font-size:12.5px;color:var(--mute);margin:12px 0 2px;display:flex;justify-content:space-between}
+.wh:first-child{margin-top:0}
+@media(max-width:560px){.vs .r{grid-template-columns:70px minmax(0,1fr) 92px}.wrow .dol .ed{width:110px}}
 @media(prefers-reduced-motion:reduce){*,.bg i{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -493,6 +516,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
   <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.3 2.6a1 1 0 0 1-.9 1.4H3.6a1 1 0 0 1-.9-1.4L4 16"/></symbol>
   <symbol id="i-tv" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2"/><path d="m17 2-5 5-5-5"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.6-5 4.5 1.5 6.6L12 17l-6 3.4 1.5-6.6-5-4.5 6.6-.6z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
   <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1"/></symbol>
 </defs></svg>
 
@@ -531,6 +555,10 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
       <div class="ph"><div><div class="dt" id="dt">&nbsp;</div><h1 id="greet">Hello, Zach</h1><p id="smart">&nbsp;</p></div>
         <div class="acts"><button class="btn" data-act="addbill">+ Add expense</button><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>Log a payment</button></div></div>
       <div class="ov">
+        <div class="card full wealth t-sky" style="--i:1" id="wealth">
+          <div class="ch"><div><h3>Total wealth</h3><p id="wSub">&nbsp;</p></div><div class="seg wseg" id="wseg"><span class="sp2"></span><button data-w="net" class="on">Net worth</button><button data-w="assets">Assets</button><button data-w="cash">Checking + savings</button><button data-w="checking">Checking</button><button data-w="savings">Savings</button></div></div>
+          <div class="wgrid"><div><div class="wbig num" id="wBig">–</div><div class="wnote" id="wNote">&nbsp;</div><div id="wViz"></div></div><div><div id="wList"></div><button class="btn sm" data-act="addasset" style="margin-top:10px">+ Add an account by hand</button></div></div>
+        </div>
         <div class="card c-ring t-red" style="--i:1">
           <div class="ch"><div><h3>Debt left</h3><p id="ringSub">&nbsp;</p></div><button class="lnk" data-act="reset">Starting point</button></div>
           <div class="ringbox">
@@ -673,7 +701,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
           <div data-spn="banks">
             <div class="srow"><div><h4>Automatic updates</h4><p id="bkLast">Balances, payments and budget spending come in from your banks every time you open this, and once a day on their own.</p></div><button class="btn sky" data-act="syncnow">Update now</button></div>
             <div class="srow"><div><h4>Connect another bank</h4><p>Opens your Bank connections page. Your free plan allows 10 bank sign-ins in total.</p></div><a class="btn" href="/banks" style="text-decoration:none;color:var(--text)">Bank connections</a></div>
-            <div style="padding-top:12px"><h4 style="font-size:15px;font-weight:500">Your accounts</h4><p style="font-size:13.5px;color:var(--mute);margin-top:2px">Pick what each account is. Cards and loans that match one of your debts keep its balance up to date; checking accounts are used for spending and payments.</p><div id="bkList" style="margin-top:6px"></div></div>
+            <div style="padding-top:12px"><h4 style="font-size:15px;font-weight:500">Your accounts</h4><p style="font-size:13.5px;color:var(--mute);margin-top:2px">Pick what each account is. Cards and loans matched to a debt keep its balance up to date. Checking, savings and retirement count toward your Total wealth on Overview.</p><div id="bkList" style="margin-top:6px"></div></div>
             <div class="srow" style="border-top:1px solid var(--edge);margin-top:8px"><div><h4>Lock this device</h4><p>Forgets your site password on this device.</p></div><button class="btn" data-act="lockdev">Lock</button></div>
           </div>
           <div data-spn="profile" hidden>
@@ -711,12 +739,12 @@ const CATS=['Housing','Car','Debt Payments','Subscriptions','Utilities','Everyda
 const CCOL={'Housing':'#a5b4fc','Car':'#fcd27a','Debt Payments':'#f0565c','Subscriptions':'#7cc8f8','Utilities':'#fdae7b','Everyday':'#9be3c9','Savings':'#c4e88f','Other':'#b8c4cc'};
 const CICO={'Housing':'home','Car':'car','Debt Payments':'card','Subscriptions':'repeat','Utilities':'bolt','Everyday':'bag','Savings':'piggy','Other':'dot'};
 const DCOL=['#f0565c','#fcd27a','#a5b4fc','#7cc8f8','#fdae7b','#9be3c9','#c4e88f','#b8c4cc'];
-const COLS=['settings','bills','debts','pays','spend','goals'];
+const COLS=['settings','bills','debts','pays','spend','goals','assets'];
 const VIEWS=['overview','cards','expenses','budgets','debts','payments','goals','settings'];
 const MOREV=['cards','expenses','payments','settings'];
 const ACC={sky:['#7cc8f8','#a9dcff','#05243a','rgba(124,200,248,.35)'],mint:['#6fe3b4','#a6f0d2','#04301f','rgba(111,227,180,.32)'],lavender:['#a5b4fc','#c9d1ff','#151a3d','rgba(165,180,252,.35)'],amber:['#f5c46b','#fbdc9c','#3a2705','rgba(245,196,107,.32)'],rose:['#f9a8d4','#fcc9e5','#3d0d27','rgba(249,168,212,.32)']};
 const CGRAD=['linear-gradient(135deg,#1e4a6b,#3f86b3 60%,#7cc0e6)','linear-gradient(135deg,#2a2f38,#59616d 55%,#9aa3ad)','linear-gradient(135deg,#3b2a52,#5d4a8c 55%,#8f7fd0)','linear-gradient(135deg,#5a3418,#9a5a2a 55%,#d49a5a)','linear-gradient(135deg,#14403a,#2f7d70 55%,#6fc7b3)'];
-const S={settings:{},bills:{},debts:{},pays:{},spend:{},goals:{}};
+const S={settings:{},bills:{},debts:{},pays:{},spend:{},goals:{},assets:{}};
 let db=null,local=false,showAll=false,view='overview',loaded=false,horizon=12,nIdx=0,selCard=null,stab='banks';
 const DT=new Date(),DAY=DT.getDate(),DIM=new Date(DT.getFullYear(),DT.getMonth()+1,0).getDate(),DLEFT=DIM-DAY+1;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -850,7 +878,69 @@ function renderNoticed(T){
    '<div class="slide" key="'+nIdx+'">'+icon(it.ic)+'<div class="t">'+esc(it.t)+'</div><div class="d">'+esc(it.d)+'</div>'+(it.go?'<button class="lnk go" data-go="'+it.go+'">Take a look →</button>':'')+'</div>'+
    '<div class="dots">'+items.map((_,i)=>'<i class="'+(i===nIdx?'on':'')+'"></i>').join('')+'</div>';
 }
+
+/* ---------- total wealth ---------- */
+let wview='net';try{wview=localStorage.getItem('df-wview')||'net';}catch(e){}
+const WKIND={checking:'Checking',savings:'Savings',retire:'Retirement & investing'};
+const WICO={checking:'cash',savings:'piggy',retire:'chart'};
+function acctClass(id,a){
+  const k=LINKS[id];
+  if(k&&(k.kind==='debt'||k.kind==='ignore'))return null;
+  if(k&&k.kind==='invest')return 'retire';
+  if(k&&k.kind==='cash')return k.as==='savings'?'savings':'checking';
+  if(a.type==='depository')return /saving|money market|cd|hsa/i.test(a.subtype||'')?'savings':'checking';
+  if(a.type==='investment'||a.type==='brokerage')return 'retire';
+  return null;
+}
+function wealthItems(){
+  const out=[];
+  Object.entries(ACCTS).forEach(([id,a])=>{const c=acctClass(id,a);if(c&&isN(a.balance))out.push({id,bank:true,kind:c,n:a.institution+' · '+a.name,mask:a.mask,bal:c==='checking'||c==='savings'?(isN(a.balance)?a.balance:0):a.balance,upd:a.updated});});
+  list('assets').sort((a,b)=>(a.o??0)-(b.o??0)).forEach(x=>out.push({id:x.id,bank:false,kind:x.kind||'savings',n:x.n||'Account',bal:isN(x.bal)?x.bal:null}));
+  return out;
+}
+function renderWealth(T){
+  const items=wealthItems(),sum=k=>items.filter(i=>!k||k.includes(i.kind)).reduce((a,i)=>a+(isN(i.bal)?i.bal:0),0);
+  const chk=sum(['checking']),sav=sum(['savings']),ret=sum(['retire']),assets=chk+sav+ret,cash=chk+sav,net=assets-T.debt;
+  const V={net:{v:net,inc:['checking','savings','retire']},assets:{v:assets,inc:['checking','savings','retire']},cash:{v:cash,inc:['checking','savings']},checking:{v:chk,inc:['checking']},savings:{v:sav,inc:['savings']}};
+  if(!V[wview])wview='net';
+  const cur=V[wview];
+  document.querySelectorAll('#wseg button').forEach(b=>b.classList.toggle('on',b.dataset.w===wview));placeWseg();
+  const big=$('#wBig');big.textContent=money(cur.v);big.classList.toggle('neg',cur.v<0);
+  const has=k=>items.some(i=>i.kind===k);
+  const sub={net:'Everything you have, minus everything you owe',assets:'Checking, savings and retirement: everything you own',cash:'Money you can get to: checking and savings',checking:'Your checking accounts',savings:'Your savings accounts'}[wview];
+  $('#wSub').textContent=sub;
+  let note='',viz='';
+  if(wview==='net'){
+    const mx=Math.max(assets,T.debt,1);
+    note=net<0?'You owe <b>'+money(-net,false)+'</b> more than you have. Every payment closes the gap.':'You own <b>'+money(net,false)+'</b> more than you owe.';
+    viz='<div class="vs"><div class="r"><span>Assets</span><div class="t"><i style="width:'+(assets/mx*100)+'%;background:linear-gradient(90deg,var(--sky),var(--sky2))"></i></div><span class="a num">'+money(assets,false)+'</span></div><div class="r"><span>Debt</span><div class="t"><i style="width:'+(T.debt/mx*100)+'%;background:linear-gradient(90deg,#c43d43,var(--red))"></i></div><span class="a num">'+money(T.debt,false)+'</span></div></div>';
+  }else{
+    const parts=[['checking',chk,'var(--sky)'],['savings',sav,'#9be3c9'],['retire',ret,'#a5b4fc']].filter(([k])=>cur.inc.includes(k));
+    const tot=parts.reduce((a,p)=>a+Math.max(0,p[1]),0)||1;
+    note=parts.map(([k,v])=>WKIND[k]+' <b>'+money(v,false)+'</b>').join(' · ');
+    viz='<div class="stack" style="margin-top:18px;height:14px">'+parts.map(([k,v,c])=>'<i title="'+WKIND[k]+'" style="width:'+(Math.max(0,v)/tot*100)+'%;background:'+c+'"></i>').join('')+'</div>';
+    if(!cur.inc.some(has))note=(wview==='savings'?'No savings accounts yet.':wview==='checking'?'No checking accounts yet.':'No accounts yet.')+' Connect one on <a href="/banks" style="color:var(--sky)">Bank connections</a> or add one by hand.';
+  }
+  $('#wNote').innerHTML=note;$('#wViz').innerHTML=viz;
+  const shown=items.filter(i=>cur.inc.includes(i.kind));
+  const groups=cur.inc.filter(k=>shown.some(i=>i.kind===k));
+  const L=$('#wList');if(L.contains(document.activeElement))return;
+  L.innerHTML=(groups.length?groups.map(k=>'<div class="wh"><span>'+WKIND[k]+'</span><span class="num">'+money(sum([k]),false)+'</span></div>'+shown.filter(i=>i.kind===k).map(i=>i.bank?
+     '<div class="wrow">'+icon(WICO[k]||'cash','var(--sky)')+'<div><div class="n">'+esc(i.n)+'</div><div class="s">'+(i.mask?'••'+esc(i.mask)+' · ':'')+'From your bank'+(i.upd?' · '+esc(ago(i.upd)):'')+'</div></div><span class="num" style="font-weight:600">'+money(i.bal)+'</span><span></span></div>':
+     '<div class="wrow">'+icon(WICO[k]||'cash','#9be3c9')+'<div><input class="ed" data-f="assets|'+esc(i.id)+'|n" value="'+esc(i.n)+'" maxlength="40" aria-label="Account name"><div class="s" style="padding-left:9px">Added by hand · tap to edit</div></div><div class="dol"><input class="ed num'+(isN(i.bal)?'':' need')+'" data-f="assets|'+esc(i.id)+'|bal" value="'+esc(plain(i.bal))+'" inputmode="decimal" placeholder="Balance" aria-label="Balance"></div><button class="del" data-delasset="'+esc(i.id)+'" aria-label="Delete account" title="Delete">×</button></div>').join('')).join(''):'')+
+   (wview==='net'?'<div class="wh"><span>Debt</span><span class="num" style="color:var(--red2)">−'+money(T.debt,false)+'</span></div><div class="s" style="font-size:13px;color:var(--mute)">'+plural(T.live.length,'debt')+'. See the Debts page for details.</div>':'');
+}
+function placeWseg(){const s=$('#wseg'),on=s&&s.querySelector('button.on'),sp=s&&s.querySelector('.sp2');if(on&&on.offsetParent){sp.style.left=on.offsetLeft+'px';sp.style.width=on.offsetWidth+'px';}}
+function addAsset(){
+  sheet('<h3>Add an account</h3><div class="sub">For accounts that aren’t connected to a bank, like a 401(k) or a savings account somewhere else. You update the balance yourself.</div>'+
+   '<div class="fg"><label for="aN">Name</label><input class="in" id="aN" maxlength="40" placeholder="e.g. Fidelity 401(k)"></div>'+
+   '<div class="fg"><label for="aK">Type</label><select class="in" id="aK"><option value="savings">Savings</option><option value="checking">Checking</option><option value="retire">Retirement & investing</option></select></div>'+
+   '<div class="fg"><label for="aB">Balance</label><input class="in num" id="aB" inputmode="decimal" placeholder="$0.00"></div>',
+   ()=>{const n=$('#aN').value.trim();if(!n){toast('Give it a name');return false;}const id=uid();put('assets',id,{n,kind:$('#aK').value,bal:parseAmt($('#aB').value),o:Date.now()});toast('Added '+n);});
+}
+
 function renderOverview(T){
+  renderWealth(T);
   const now=new Date(),h=now.getHours();
   $('#dt').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   $('#greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+(cfg().name||'Zach');
@@ -1075,11 +1165,11 @@ function renderBanks(){
   $('#bkLast').textContent=(l?'Last update '+ago(l)+(s&&s.banks?' from '+plural(s.banks,'bank'):'')+'. ':'Not updated yet. ')+'Runs every time you open this, and once a day on its own.';
   const el=document.getElementById('bkList');if(!el)return;
   if(el.contains(document.activeElement))return;
-  el.innerHTML=ids.length?ids.map(id=>{const a=ACCTS[id],k=LINKS[id]||{kind:'unlinked'},val=k.kind==='debt'?'d:'+k.id:k.kind;
-    const ic=a.type==='credit'?'card':a.type==='loan'?'loan':a.type==='depository'?'cash':'dot';
-    return '<div class="acrow">'+icon(ic,a.type==='depository'?'var(--sky)':'var(--red2)')+'<div><div class="n">'+esc(a.institution)+' · '+esc(a.name)+'</div><div class="s">'+(a.mask?'••'+esc(a.mask)+' · ':'')+esc(a.subtype||a.type)+'</div></div><span class="num" style="font-weight:600;text-align:right">'+money(a.balance)+'</span>'+
+  el.innerHTML=ids.length?ids.map(id=>{const a=ACCTS[id],k=LINKS[id]||{kind:'unlinked'},val=k.kind==='debt'?'d:'+k.id:k.kind==='cash'?(k.as==='savings'?'savings':'checking'):k.kind;
+    const ic=a.type==='credit'?'card':a.type==='loan'?'loan':a.type==='depository'?'cash':a.type==='investment'?'chart':'dot';
+    return '<div class="acrow">'+icon(ic,a.type==='depository'||a.type==='investment'?'var(--sky)':'var(--red2)')+'<div><div class="n">'+esc(a.institution)+' · '+esc(a.name)+'</div><div class="s">'+(a.mask?'••'+esc(a.mask)+' · ':'')+esc(a.subtype||a.type)+'</div></div><span class="num" style="font-weight:600;text-align:right">'+money(a.balance)+'</span>'+
      '<select class="ed'+(k.kind==='unlinked'?' need':'')+'" data-acct="'+esc(id)+'" aria-label="What this account is">'+(k.kind==='unlinked'?'<option value="unlinked" selected>Choose…</option>':'')+
-     '<option value="cash"'+(val==='cash'?' selected':'')+'>Cash / checking</option>'+ds.map(d=>'<option value="d:'+esc(d.id)+'"'+(val==='d:'+d.id?' selected':'')+'>Debt: '+esc(d.n)+'</option>').join('')+'<option value="ignore"'+(val==='ignore'?' selected':'')+'>Ignore</option></select></div>';}).join(''):'<div class="empty" style="padding:18px 0">No bank accounts yet. Connect one on the Bank connections page, then tap Update now.</div>';
+     '<option value="checking"'+(val==='checking'?' selected':'')+'>Checking</option><option value="savings"'+(val==='savings'?' selected':'')+'>Savings</option><option value="invest"'+(val==='invest'?' selected':'')+'>Retirement & investing</option>'+ds.map(d=>'<option value="d:'+esc(d.id)+'"'+(val==='d:'+d.id?' selected':'')+'>Debt: '+esc(d.n)+'</option>').join('')+'<option value="ignore"'+(val==='ignore'?' selected':'')+'>Ignore</option></select></div>';}).join(''):'<div class="empty" style="padding:18px 0">No bank accounts yet. Connect one on the Bank connections page, then tap Update now.</div>';
 }
 function applyAccent(k){const v=ACC[k]||ACC.sky,r=document.documentElement.style;r.setProperty('--sky',v[0]);r.setProperty('--sky2',v[1]);r.setProperty('--skyink',v[2]);r.setProperty('--skyglow',v[3]);}
 
@@ -1149,7 +1239,8 @@ $('#nav').addEventListener('click',e=>{if(justDragged){e.stopPropagation();retur
 function placeSeg2(){const s=$('#sseg'),on=s.querySelector('button.on'),sp=s.querySelector('.sp2');if(on&&on.offsetParent){sp.style.left=on.offsetLeft+'px';sp.style.width=on.offsetWidth+'px';}}
 $('#sseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stab=b.dataset.st;$('#sseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-spn]').forEach(p=>p.hidden=p.dataset.spn!==stab);placeSeg2();});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
-const ro=new ResizeObserver(()=>{placePill(false);placeSeg();placeSeg2();});ro.observe($('#nav'));ro.observe($('#seg'));ro.observe($('#sseg'));
+const ro=new ResizeObserver(()=>{placePill(false);placeSeg();placeSeg2();placeWseg();});ro.observe($('#wseg'));ro.observe($('#nav'));ro.observe($('#seg'));ro.observe($('#sseg'));
+$('#wseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wview=b.dataset.w;try{localStorage.setItem('df-wview',wview);}catch(x){}renderWealth(totals());});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));horizon=+b.dataset.h;placeSeg();render();});
 
 /* chart tooltip */
@@ -1164,8 +1255,9 @@ $('#cols').addEventListener('pointerleave',()=>tip.style.opacity=0);
 const NUMF=new Set(['amt','bal','apr','pay','free','limit','target','start']);
 document.addEventListener('change',e=>{
   const ac=e.target.closest('[data-acct]');
-  if(ac){const v=ac.value,body={account_id:ac.dataset.acct};if(v.startsWith('d:')){body.kind='debt';body.id=v.slice(2);}else body.kind=v;if(v==='unlinked')return;
-    LINKS[body.account_id]=body.kind==='debt'?{kind:'debt',id:body.id}:{kind:body.kind};
+  if(ac){const v=ac.value,body={account_id:ac.dataset.acct};if(v==='unlinked')return;
+    if(v.startsWith('d:')){body.kind='debt';body.id=v.slice(2);}else if(v==='checking'||v==='savings'){body.kind='cash';body.as=v;}else body.kind=v;
+    LINKS[body.account_id]=body.kind==='debt'?{kind:'debt',id:body.id}:body.kind==='cash'?{kind:'cash',as:body.as}:{kind:body.kind};
     api('/api/link',{method:'POST',body:JSON.stringify(body)}).then(()=>{toast('Saved. Updating\u2026');return refreshBanks(true);}).catch(()=>toast('Couldn\u2019t save that'));return;}
   const el=e.target.closest('[data-f]');if(!el)return;
   const[col,id,f]=el.dataset.f.split('|');const cur=S[col][id]||{};
@@ -1266,6 +1358,7 @@ document.addEventListener('click',e=>{
   if(el=t.closest('[data-gstep]')){const[id,d]=el.dataset.gstep.split('|'),g=S.goals[id];put('goals',id,{...g,monthly:Math.max(0,(g.monthly||0)+(+d))});return;}
   if(el=t.closest('[data-gadd]')){moneyMove(el.dataset.gadd,false);return;}
   if(el=t.closest('[data-gtake]')){moneyMove(el.dataset.gtake,true);return;}
+  if(el=t.closest('[data-delasset]')){const id=el.dataset.delasset,prev=S.assets[id];del('assets',id);toast('Deleted '+(prev.n||'account'),()=>put('assets',id,prev));return;}
   if(el=t.closest('[data-delgoal]')){const id=el.dataset.delgoal,prev=S.goals[id];del('goals',id);toast('Deleted '+(prev.n||'goal'),()=>put('goals',id,prev));return;}
   if(el=t.closest('[data-acc]')){const prev=cfg();applyAccent(el.dataset.acc);put('settings','main',{...prev,accent:el.dataset.acc});placePill(false);return;}
   if(el=t.closest('[data-nz]')){nIdx+=+el.dataset.nz;renderNoticed(totals());return;}
@@ -1277,6 +1370,7 @@ document.addEventListener('click',e=>{
     else if(a==='quick')panel('<h3>Log something</h3><div class="sub">What did you just pay for?</div><div class="ql"><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>A debt payment</button><button class="btn" data-act="logspend"><svg class="i"><use href="#i-bag"/></svg>Everyday spending (groceries, food, gas)</button></div>');
     else if(a==='logspend'){closeM();logSpend();}
     else if(a==='syncnow'){refreshBanks(true);}
+    else if(a==='addasset'){addAsset();}
     else if(a==='lockdev'){try{localStorage.removeItem('df-key');}catch(x){}KEY='';location.reload();}
     else if(a==='wimport'){if(importBackup($('#wbox').value)){closeM();setTimeout(()=>{flush();inflight.then(()=>refreshBanks(true));},300);}}
     else if(a==='addcard'){closeM();const id=uid();put('debts',id,{n:'New card',bal:null,apr:null,pay:null,limit:null,card:true,o:Date.now()});selCard=id;if(view!=='cards')go('cards',true);focusNew('debts|'+id+'|bal');toast('Added a card. Rename it on the Debts page.');}

@@ -13,7 +13,8 @@ module.exports = async (req, res) => {
     if (b.kind === 'debt') {
       if (!store.ID_RE.test(String(b.id || ''))) return send(res, 400, { error: 'Bad debt' });
       link = { kind: 'debt', id: String(b.id) };
-    } else if (b.kind === 'cash' || b.kind === 'ignore') link = { kind: b.kind };
+    } else if (b.kind === 'cash') link = { kind: 'cash', as: b.as === 'savings' ? 'savings' : 'checking' };
+    else if (b.kind === 'invest' || b.kind === 'ignore') link = { kind: b.kind };
     else return send(res, 400, { error: 'Bad kind' });
     await redis().hset('t:links', { [acct]: JSON.stringify(link) });
     send(res, 200, { ok: true });

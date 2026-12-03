@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
       user: { client_user_id: 'owner' },
       client_name: 'Debt-Free Tracker',
       products: ['transactions'],
-      optional_products: ['liabilities'],
+      optional_products: ['liabilities', 'investments'],
       transactions: { days_requested: 365 },
       country_codes: ['US'],
       language: 'en',

@@ -392,6 +392,12 @@ select.in option{background:#111a20}
 .goal .gh{display:flex;align-items:center;gap:8px;margin:-4px -6px 0 -8px}
 .goal .gh .ed{font-size:17px;font-weight:600;padding:4px 8px;flex:1;min-width:0;width:100%}
 .goal .gst{margin-top:6px;display:flex}
+.grip{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mute);cursor:grab;touch-action:none}
+.grip:hover{background:var(--glass2);color:#fff}
+.goal.gdragging{position:relative;z-index:6;cursor:grabbing;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px var(--sky);transition:none}
+.glink{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:var(--mute);flex-wrap:wrap}
+.glink svg{width:15px;height:15px;color:var(--sky)}
+.glink select.ed{font-size:13.5px;padding:4px 8px;width:auto;max-width:100%;color:var(--sky)}
 @media(min-width:861px){.goal{grid-template-columns:76px minmax(0,1fr)}.goal .two2{max-width:520px}.goal .stepper{max-width:520px}}
 @media(max-width:860px){
   .goal{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -1363,37 +1369,81 @@ function renderBudgets(T){
 /* ---------- goals ---------- */
 const GICO=['shield','plane','cam','target','piggy'];
 function monthsUntil(ym){if(!ym)return null;const[a,b]=NOW.split('-').map(Number),[c,d]=ym.split('-').map(Number);return (c-a)*12+(d-b);}
+const mo_=g=>isN(g.monthly)&&g.monthly>0;
+const GLINK={savings:'your savings accounts',cards:'your credit card balances'};
+function goalLive(g,T){
+  // goals that keep themselves up to date from your banks
+  if(g.link==='savings'){const s=wealthItems().filter(i=>i.kind==='savings').reduce((a,i)=>a+(isN(i.bal)?i.bal:0),0);return {...g,saved:Math.round(s*100)/100};}
+  if(g.link==='cards'){const tot=T.debts.filter(d=>d.card&&isN(d.bal)).reduce((a,d)=>a+Math.max(0,d.bal),0);
+    const start=isN(g.target)&&g.target>0?g.target:Math.max(g.cardStart||0,tot);return {...g,target:start,saved:Math.max(0,Math.round((start-tot)*100)/100),cardsLeft:tot};}
+  return g;
+}
+let gdrag=null;
 function renderGoals(T){
-  const gs=list('goals').sort((a,b)=>(a.o??0)-(b.o??0));
+  if(gdrag)return;
+  // first time: hook up goals whose names say what they track
+  if(loaded)list('goals').forEach(g=>{if(g.link===undefined){const l=/saving/i.test(g.n||'')?'savings':/credit card|card debt|cards/i.test(g.n||'')?'cards':'';put('goals',g.id,{...S.goals[g.id],link:l});}});
+  const gs=list('goals').map(g=>goalLive(g,T)).sort((a,b)=>(a.o??0)-(b.o??0));
   const saved=gs.reduce((a,g)=>a+(isN(g.saved)?g.saved:0),0),mon=gs.reduce((a,g)=>a+(isN(g.monthly)?g.monthly:0),0),left=gs.reduce((a,g)=>a+(isN(g.target)?Math.max(0,g.target-(g.saved||0)):0),0);
   $('#gSaved').textContent=money(saved);$('#gSavedH').textContent=plural(gs.length,'goal');
   $('#gMon').textContent=money(mon);$('#gLeft').textContent=money(left);$('#gLeftH').textContent=gs.filter(g=>!isN(g.target)).length?gs.filter(g=>!isN(g.target)).length+' without a target':'across all goals';
   $('#gFree').textContent=T.plan.ok&&T.live.length?ymShort(ymAdd(NOW,T.plan.months))+' '+ymAdd(NOW,T.plan.months).slice(0,4):T.live.length?'Not yet':'Done';
   const frac=T.start>0?Math.max(0,Math.min(1,1-T.debt/T.start)):0;
   $('#gFreeH').textContent=(frac*100).toFixed(0)+'% of the way there';
-  const debtCard='<div class="card goal" style="animation-delay:0ms"><div class="tube" style="--f:'+(frac*100)+'%"><i style="height:'+(frac*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-flag"/></svg></span></div><div style="display:flex;flex-direction:column">'+
-   '<div class="gh" style="margin-left:0"><b style="font-size:17px;font-weight:600;flex:1">Debt-free</b></div><div class="gst"><span class="st red">Main goal</span></div>'+
+  const debtCard='<div class="card goal" data-gid="_debt" style="animation-delay:0ms"><div class="tube" style="--f:'+(frac*100)+'%"><i style="height:'+(frac*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-flag"/></svg></span></div><div style="display:flex;flex-direction:column">'+
+   '<div class="gh" style="margin-left:0"><b style="font-size:17px;font-weight:600;flex:1">Debt-free</b><button class="grip" data-gdrag="1" aria-label="Drag to reorder" title="Drag to move"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button></div><div class="gst"><span class="st red">Main goal</span></div>'+
    '<div class="gs num">'+money(Math.max(0,T.start-T.debt),false)+'<small>of '+money(T.start,false)+' paid off</small></div>'+
    '<div class="gm">'+(frac*100).toFixed(0)+'%'+(T.plan.ok&&T.live.length?' · done by '+esc(ymLabel(ymAdd(NOW,T.plan.months))):'')+'</div>'+
    '<div class="stepper"><div><div class="l">Extra toward debt</div><div class="w">every month</div></div><div class="ctl"><button class="sbtn" data-ex="-50" aria-label="Less extra">−</button><b class="num">'+money(T.extra,false)+'</b><button class="sbtn p" data-ex="50" aria-label="More extra">+</button></div></div>'+
    '<div class="gt">Every payment you log fills this up. '+(T.extra&&T.base.ok&&T.plan.ok?'The extra gets you there <b>'+plural(Math.max(0,T.base.months-T.plan.months),'month')+' sooner</b>.':'Add extra to get there sooner.')+'</div>'+
    '<div class="acts"><button class="btn sky sm" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>Log a payment</button><button class="btn sm" data-go="overview">See the plan</button></div></div></div>';
-  $('#glist').innerHTML=debtCard+gs.map((g,i)=>{const k='goals|'+g.id+'|',t=g.target,s=g.saved||0,m=g.monthly||0,has=isN(t)&&t>0,f=has?Math.min(1,s/t):0,rem=has?t-s:null,mu=monthsUntil(g.by);
+  const dPos=isN(cfg().debtGoalAt)?cfg().debtGoalAt:-1;
+  const cards=gs.map((g,i)=>{const k='goals|'+g.id+'|',t=g.target,s=g.saved||0,m=g.monthly||0,has=isN(t)&&t>0,f=has?Math.min(1,s/t):0,rem=has?t-s:null,mu=monthsUntil(g.by);
     let txt,st;
     if(!has){txt='Add a target amount to see when you’ll get there.';st='<span class="st warn">Needs target</span>';}
     else if(rem<=0){txt='You hit this goal. Nice work.';st='<span class="st ok">Reached</span>';}
     else{const need=mu&&mu>0?rem/mu:null,mo=m>0?Math.ceil(rem/m):null;
       txt=(mo?'At <b>'+money(m,false)+'</b> a month you’ll have '+money(t,false)+' by <b>'+esc(ymLabel(ymAdd(NOW,mo)))+'</b>.':'Tap <b>+</b> to set how much you’ll add each month.')+(need?' To hit it by '+esc(ymLabel(g.by))+', save <b>'+money(need,false)+'</b> a month.':'');
       st=mo&&mu?(mo<=mu?'<span class="st ok">On track</span>':'<span class="st warn">Behind</span>'):mo?'<span class="st ok">Saving</span>':'<span class="st warn">Not started</span>';}
-    return '<div class="card goal" style="animation-delay:'+((i+1)*55)+'ms"><div class="tube" style="--f:'+(f*100)+'%"><i style="height:'+(f*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-'+esc(g.icon||GICO[i%GICO.length])+'"/></svg></span></div><div style="display:flex;flex-direction:column;min-width:0">'+
-     '<div class="gh"><input class="ed" data-f="'+k+'n" value="'+esc(g.n)+'" maxlength="30" aria-label="Goal name"><button class="del" data-delgoal="'+esc(g.id)+'" aria-label="Delete goal" title="Delete">×</button></div><div class="gst">'+st+'</div>'+
-     '<div class="gs num">'+money(s,false)+'<small>'+(has?'of '+money(t,false):'saved')+'</small></div>'+
-     '<div class="two2"><div><span class="lab">Target</span><div class="dol"><input class="ed num'+(has?'':' need')+'" data-f="'+k+'target" value="'+esc(plain(t))+'" inputmode="decimal" placeholder="Add target" style="padding-left:22px"></div></div>'+
+    const L=g.link&&GLINK[g.link];
+    if(L&&has&&rem>0&&!mo_(g)){st='<span class="st ok">'+Math.floor(f*100)+'% there</span>';}
+    return '<div class="card goal" data-gid="'+esc(g.id)+'" style="animation-delay:'+((i+1)*55)+'ms"><div class="tube" style="--f:'+(f*100)+'%"><i style="height:'+(f*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-'+esc(g.icon||GICO[i%GICO.length])+'"/></svg></span></div><div style="display:flex;flex-direction:column;min-width:0">'+
+     '<div class="gh"><input class="ed" data-f="'+k+'n" value="'+esc(g.n)+'" maxlength="30" aria-label="Goal name"><button class="grip" data-gdrag="1" aria-label="Drag to reorder" title="Drag to move"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><button class="del" data-delgoal="'+esc(g.id)+'" aria-label="Delete goal" title="Delete">×</button></div><div class="gst">'+st+'</div>'+
+     '<div class="gs num">'+money(s,false)+'<small>'+(g.link==='cards'?'of '+money(t,false)+' paid off':has?'of '+money(t,false):'saved')+'</small></div>'+
+     (g.link==='cards'?'<div class="gm">'+money(g.cardsLeft,false)+' still on your cards</div>':'')+
+     '<div class="glink"><svg class="i"><use href="#i-repeat"/></svg><span>Updates from</span><select class="ed" data-glink="'+esc(g.id)+'" aria-label="Keep this goal updated from"><option value=""'+(L?'':' selected')+'>Nothing, I\u2019ll add money myself</option><option value="savings"'+(g.link==='savings'?' selected':'')+'>My savings accounts</option><option value="cards"'+(g.link==='cards'?' selected':'')+'>My credit card balances</option></select></div>'+
+     '<div class="two2"><div><span class="lab">'+(g.link==='cards'?'Card debt to pay off':'Target')+'</span><div class="dol"><input class="ed num'+(has?'':' need')+'" data-f="'+k+'target" value="'+esc(plain(t))+'" inputmode="decimal" placeholder="Add target" style="padding-left:22px"></div></div>'+
      '<div><span class="lab">By (optional)</span><input class="ed" type="month" data-f="'+k+'by" value="'+esc(g.by||'')+'" aria-label="Target month"></div></div>'+
      '<div class="stepper"><div><div class="l">Add</div><div class="w">every month</div></div><div class="ctl"><button class="sbtn" data-gstep="'+esc(g.id)+'|-25" aria-label="Less each month">−</button><b class="num">'+money(m,false)+'</b><button class="sbtn p" data-gstep="'+esc(g.id)+'|25" aria-label="More each month">+</button></div></div>'+
      '<div class="gt">'+txt+'</div>'+
-     '<div class="acts"><button class="btn sky sm" data-gadd="'+esc(g.id)+'">+ Add money</button><button class="btn sm" data-gtake="'+esc(g.id)+'">− Take out</button></div></div></div>';}).join('');
+     (L?'<div class="gt" style="margin-top:8px">This one keeps itself up to date from '+L+'.</div>':'<div class="acts"><button class="btn sky sm" data-gadd="'+esc(g.id)+'">+ Add money</button><button class="btn sm" data-gtake="'+esc(g.id)+'">− Take out</button></div>')+'</div></div>';});
+  let at=Math.max(0,Math.min(cards.length,Math.round(dPos)));if(dPos<0)at=0;
+  cards.splice(at,0,debtCard);
+  $('#glist').innerHTML=cards.join('');
 }
+
+document.addEventListener('change',e=>{const s=e.target.closest('[data-glink]');if(!s)return;const id=s.dataset.glink,g=S.goals[id];if(!g)return;
+  const v=s.value,n={...g,link:v};
+  if(v==='cards'){const tot=list('debts').filter(d=>d.card&&isN(d.bal)).reduce((a,d)=>a+Math.max(0,d.bal),0);if(!(isN(n.target)&&n.target>0))n.target=Math.round(tot);n.cardStart=Math.max(g.cardStart||0,tot);}
+  put('goals',id,n);toast(v?'This goal now updates from '+GLINK[v]:'You\u2019ll add money to this goal yourself');});
+document.addEventListener('pointerdown',e=>{const gr=e.target.closest('[data-gdrag]');if(!gr||(e.button!==undefined&&e.button!==0))return;const c=gr.closest('.goal');if(!c)return;
+  e.preventDefault();gdrag={c,y0:e.clientY,top0:c.offsetTop,on:false,id:e.pointerId,list:c.parentNode};});
+window.addEventListener('pointermove',e=>{if(!gdrag)return;const c=gdrag.c;
+  if(!gdrag.on){if(Math.abs(e.clientY-gdrag.y0)<4)return;gdrag.on=true;c.classList.add('gdragging');try{c.setPointerCapture(gdrag.id);}catch(x){}}
+  e.preventDefault();
+  const items=[...gdrag.list.querySelectorAll('.goal[data-gid]')].filter(x=>x!==c);
+  const before=items.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2;});
+  if(before?c.nextElementSibling!==before:gdrag.list.lastElementChild!==c){const first=new Map(items.map(x=>[x,x.getBoundingClientRect().top]));
+    if(before)gdrag.list.insertBefore(c,before);else gdrag.list.appendChild(c);
+    if(!RM)items.forEach(x=>{const d=first.get(x)-x.getBoundingClientRect().top;if(d)x.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.75,.2,1)'});});}
+  c.style.transform='translateY('+((e.clientY-gdrag.y0)-(c.offsetTop-gdrag.top0))+'px)';
+  const sc=document.querySelector('.main'),inner=matchMedia('(max-width:860px)').matches;if(e.clientY<90)(inner?sc:window).scrollBy(0,-12);else if(e.clientY>innerHeight-110)(inner?sc:window).scrollBy(0,12);},{passive:false});
+function endGDrag(){if(!gdrag)return;const d=gdrag;gdrag=null;if(!d.on)return;d.c.classList.remove('gdragging');d.c.style.transform='';
+  const ids=[...d.list.querySelectorAll('.goal[data-gid]')].map(x=>x.dataset.gid);const prevO={},prevD=cfg().debtGoalAt;let n=0;
+  ids.filter(x=>x!=='_debt').forEach((id,i)=>{const g=S.goals[id];if(!g)return;prevO[id]=g.o;if(g.o!==i){put('goals',id,{...g,o:i});n++;}});
+  const di=ids.filter(x=>x==='_debt'||S.goals[x]).indexOf('_debt');if(di!==prevD){put('settings','main',{...cfg(),debtGoalAt:di});n++;}
+  if(n)toast('Goal order saved',()=>{Object.entries(prevO).forEach(([id,o])=>{const g=S.goals[id];if(g)put('goals',id,{...g,o});});put('settings','main',{...cfg(),debtGoalAt:prevD});});else schedule();}
+window.addEventListener('pointerup',endGDrag);window.addEventListener('pointercancel',endGDrag);
 
 /* ---------- settings ---------- */
 function renderSettings(T){

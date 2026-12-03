@@ -534,6 +534,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 .mrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;border-bottom:1px solid rgba(255,255,255,.05)}
 .mrow span{color:var(--mute)}.mrow b{font-weight:600}
 .mrow.tot{border-bottom:0;font-size:16px}.mrow.tot span{color:var(--text)}
+.ph.dsec{margin:34px 0 14px}.ph.dsec h2{font-size:26px;font-weight:500;letter-spacing:-.01em}
 .urow{cursor:pointer;border-radius:12px}.urow.on{background:rgba(124,200,248,.08)}
 .irow2{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14.5px}
 .irow2 .s{font-size:12.5px;color:var(--mute)}
@@ -774,8 +775,7 @@ button,.nb,.fchip,.btn{touch-action:manipulation}
         <div class="card tile t-warm" style="--i:3"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Interest</div><div class="v num" id="dInt">–</div><div class="h" id="dIntH">&nbsp;</div></div>
         <div class="card tile t-sky" style="--i:4"><div class="l"><svg class="i"><use href="#i-flag"/></svg>Debt-free by</div><div class="v num sky" id="dFree">–</div><div class="h" id="dFreeH">&nbsp;</div></div>
       </div>
-      <div class="dg mt16" id="dlist"></div>
-      <div class="ph" style="margin:30px 0 14px"><div><h2 style="font-size:24px;font-weight:500">Credit cards</h2><p>How much of each card’s limit you’re using. Tap a card in the list to see its details.</p></div><div class="acts"><button class="btn" data-act="addcard">+ Add card</button></div></div>
+<div class="ph dsec"><div><h2>Credit cards</h2><p>How much of each card’s limit you’re using. Tap a card in the list to see its details.</p></div><div class="acts"><button class="btn" data-act="addcard">+ Add card</button></div></div>
       <div class="ov">
         <div class="card full" style="--i:2" id="cdet"></div>
         <div class="card" style="--i:3"><div class="ch"><div><h3>All cards</h3><p>How much of each limit you're using</p></div></div><div id="clist"></div></div>
@@ -786,6 +786,19 @@ button,.nb,.fchip,.btn{touch-action:manipulation}
           <div class="card tile t-warm" style="--i:7"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Card interest</div><div class="v num" id="cInt">–</div><div class="h">every month</div></div>
         </div>
       </div>
+      <div class="dg mt16" id="dlist"></div>
+      <div class="ph dsec"><div><h2>Loans</h2><p>How much of each loan you’ve paid off. Tap a loan in the list to see its details.</p></div><div class="acts"><button class="btn" data-act="addloan">+ Add loan</button></div></div>
+      <div class="ov">
+        <div class="card full" style="--i:2" id="ldet"></div>
+        <div class="card" style="--i:3"><div class="ch"><div><h3>All loans</h3><p>How much of each one you’ve paid off</p></div></div><div id="llist"></div></div>
+        <div class="tiles">
+          <div class="card tile t-red" style="--i:4"><div class="l"><svg class="i"><use href="#i-loan"/></svg>On loans</div><div class="v num red" id="lBal">–</div><div class="h" id="lBalH">&nbsp;</div></div>
+          <div class="card tile t-cool" style="--i:5"><div class="l"><svg class="i"><use href="#i-repeat"/></svg>Loan payments</div><div class="v num" id="lPay">–</div><div class="h">every month</div></div>
+          <div class="card tile t-sky" style="--i:6"><div class="l"><svg class="i"><use href="#i-up"/></svg>Paid off</div><div class="v num sky" id="lPaid">–</div><div class="h" id="lPaidH">&nbsp;</div></div>
+          <div class="card tile t-warm" style="--i:7"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Loan interest</div><div class="v num" id="lInt">–</div><div class="h">every month</div></div>
+        </div>
+      </div>
+      <div class="dg mt16" id="dlistL"></div>
     </section>
 
     <!-- PAYMENTS -->
@@ -1273,7 +1286,7 @@ function renderDebts(T){
   $('#dFree').textContent=T.plan.ok&&T.live.length?ymShort(ymAdd(NOW,T.plan.months))+' '+ymAdd(NOW,T.plan.months).slice(0,4):T.live.length?'Not yet':'Now';
   $('#dFreeH').textContent=T.plan.ok&&T.live.length?plural(T.plan.months,'month')+(T.extra?' with '+money(T.extra,false)+' extra':' at this pace'):'';
   const ds=T.debts.slice().sort((a,b)=>{const ia=T.order.indexOf(a.id),ib=T.order.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib)||(a.o??0)-(b.o??0);});
-  $('#dlist').innerHTML=ds.length?ds.map((d,i)=>{const k='debts|'+d.id+'|',top=T.order[0]===d.id,col=DCOL[T_idx(d)%DCOL.length];
+  const dcard=(d,i)=>{const k='debts|'+d.id+'|',top=T.order[0]===d.id,col=DCOL[T_idx(d)%DCOL.length];
     let calc,st;
     if(d.why==='Paid off'){calc='<b>Paid off.</b> Nice work.';st='<span class="st ok">Paid off</span>';}
     else if(d.why==='never'){calc='<span class="bad">This payment doesn’t cover the interest</span>, so the balance keeps growing. Interest is '+money(d.int)+' a month.';st='<span class="st red">Growing</span>';}
@@ -1289,7 +1302,43 @@ function renderDebts(T){
      '<div><span class="lab">Payment</span><div class="dol"><input class="ed num" data-f="'+k+'pay" value="'+esc(plain(d.pay))+'" inputmode="decimal" placeholder="0.00"></div></div>'+
      '<div><span class="lab">Logged</span><div class="ro num">'+money(d.logged,false)+'</div></div></div>'+
      '<div class="calc">'+calc+'</div>'+(d.synced?'<div class="nt" style="color:var(--sky)">Balance from your bank · '+esc(ago(d.synced))+'</div>':'')+(d.note?'<div class="nt">'+esc(d.note)+'</div>':'')+
-     '<button class="btn '+(top?'sky':'red')+'" data-logfor="'+esc(d.id)+'">Log a payment</button></div>';}).join(''):'<div class="card empty">No debts. That’s the goal.</div>';
+     '<button class="btn '+(top?'sky':'red')+'" data-logfor="'+esc(d.id)+'">Log a payment</button></div>';};
+  const dc=ds.filter(d=>d.card),dl=ds.filter(d=>!d.card);
+  $('#dlist').innerHTML=dc.length?dc.map(dcard).join(''):'<div class="card empty">No credit cards.</div>';
+  $('#dlistL').innerHTML=dl.length?dl.map(dcard).join(''):'<div class="card empty">No loans.</div>';
+  renderLoans(T);
+}
+
+
+/* ---------- loans (same layout as credit cards) ---------- */
+let selLoan=null;
+const loanBase=d=>isN(d.orig)&&d.orig>0?d.orig:isN(d.start)&&d.start>0?d.start:null;
+function renderLoans(T){
+  const ls=T.debts.filter(d=>!d.card).sort((a,b)=>(a.o??0)-(b.o??0));
+  if(!ls.find(l=>l.id===selLoan))selLoan=ls[0]?ls[0].id:null;
+  const l=ls.find(x=>x.id===selLoan);
+  if(l){const k='debts|'+l.id+'|',base=loanBase(l),p=base&&isN(l.bal)?Math.max(0,Math.min(1,1-l.bal/base)):null,C=2*Math.PI*80;
+    $('#ldet').innerHTML='<div class="ch"><div><h3>'+esc(l.n)+'</h3><p>Tap any number to change it</p></div><button class="lnk" data-ascard="'+esc(l.id)+'">Move to credit cards</button></div>'+
+     '<div class="cd2"><div class="uring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16"/><circle cx="100" cy="100" r="80" fill="none" stroke="var(--sky)" stroke-width="16" stroke-linecap="round" style="opacity:'+(p?1:0)+'" stroke-dasharray="'+(p!=null?(C*p).toFixed(1):0)+' '+C.toFixed(1)+'"/></svg><div><b class="num">'+(p!=null?(p*100).toFixed(0)+'%':'—')+'</b><span>'+(p!=null?'paid off':'Add the original amount')+'</span></div></div>'+
+     '<div><div class="fgrid">'+
+      '<div><span class="lab">Balance</span><div class="dol"><input class="ed num'+(isN(l.bal)?'':' need')+'" data-f="'+k+'bal" value="'+esc(plain(l.bal))+'" inputmode="decimal" placeholder="Add balance" style="padding-left:22px;font-weight:600"></div></div>'+
+      '<div><span class="lab">Original amount</span><div class="dol"><input class="ed num'+(isN(l.orig)?'':' need')+'" data-f="'+k+'orig" value="'+esc(plain(l.orig))+'" inputmode="decimal" placeholder="Add amount" style="padding-left:22px"></div></div>'+
+      '<div><span class="lab">Paid off</span><div class="ro num">'+(base&&isN(l.bal)?money(Math.max(0,base-l.bal)):'—')+'</div></div>'+
+      '<div><span class="lab">Interest rate</span><div class="pct"><input class="ed num'+(isN(l.apr)?'':' need')+'" data-f="'+k+'apr" value="'+(isN(l.apr)?esc(l.apr):'')+'" inputmode="decimal" placeholder="APR" style="padding-right:26px"></div></div>'+
+      '<div><span class="lab">Monthly payment</span><div class="dol"><input class="ed num" data-f="'+k+'pay" value="'+esc(plain(l.pay))+'" inputmode="decimal" placeholder="0.00" style="padding-left:22px"></div></div>'+
+      '<div><span class="lab">Interest each month</span><div class="ro num">'+(isN(l.int)?money(l.int):'—')+'</div></div>'+
+     '</div>'+
+     '<div class="callout'+(l.why==='never'?' warn':'')+'"><svg class="i"><use href="#i-info"/></svg><span>'+(l.why==='Paid off'?'This one is paid off. Nice work.':l.why==='never'?'This payment doesn’t cover the interest, so the balance keeps growing.':l.payoff?(isN(l.int)&&l.int>0&&isN(l.toBal)?'Of each payment, <b>'+money(l.toBal)+'</b> lowers the balance and <b>'+money(l.int)+'</b> is interest. ':'')+'At this payment it’s paid off in about <b>'+plural(l.months,'month')+'</b> ('+esc(l.payoff)+').':esc(l.why)+' to see when it’ll be paid off.')+'</span></div>'+
+     '<div class="acts" style="margin-top:14px"><button class="btn sky" data-logfor="'+esc(l.id)+'"><svg class="i"><use href="#i-up"/></svg>Log a payment</button></div></div></div>';}
+  else $('#ldet').innerHTML='<div class="empty">No loans yet. Tap “Add loan”.</div>';
+  $('#llist').innerHTML=ls.length?ls.map(x=>{const b=loanBase(x),p=b&&isN(x.bal)?Math.max(0,Math.min(1,1-x.bal/b)):null;
+    return '<div class="urow'+(x.id===selLoan?' on':'')+'" data-loan="'+esc(x.id)+'" role="button" tabindex="0">'+icon(dIcon(x),DCOL[T_idx(x)%DCOL.length])+'<div><div class="n">'+esc(x.n)+'</div><div class="s">'+(isN(x.apr)?x.apr+'% interest':'rate missing')+'</div></div><div class="ubar"><i style="width:'+(p!=null?p*100:0)+'%;background:var(--sky)"></i></div><span class="num" style="font-weight:600;text-align:right">'+money(x.bal,false)+'<span style="display:block;font-size:12.5px;color:var(--mute);font-weight:400">'+(b?'of '+money(b,false):'original missing')+'</span></span></div>';}).join(''):'<div class="empty">No loans.</div>';
+  const live=ls.filter(x=>isN(x.bal)&&x.bal>0),bal=live.reduce((a,x)=>a+x.bal,0);
+  const wb=ls.filter(x=>loanBase(x)&&isN(x.bal)),paid=wb.reduce((a,x)=>a+Math.max(0,loanBase(x)-x.bal),0),orig=wb.reduce((a,x)=>a+loanBase(x),0);
+  $('#lBal').textContent=money(bal);$('#lBalH').textContent=plural(live.length,'loan');
+  $('#lPay').textContent=money(live.reduce((a,x)=>a+(isN(x.pay)?x.pay:0),0));
+  $('#lPaid').textContent=money(paid,false);$('#lPaidH').textContent=orig?(paid/orig*100).toFixed(0)+'% of '+money(orig,false):'add original amounts';
+  $('#lInt').textContent=money(live.reduce((a,x)=>a+(isN(x.int)?x.int:0),0));
 }
 
 /* ---------- payments ---------- */
@@ -1315,7 +1364,7 @@ function renderCards(T){
   if(!cs.find(c=>c.id===selCard))selCard=cs[0]?cs[0].id:null;
   const c=cs.find(x=>x.id===selCard);
   if(c){const k='debts|'+c.id+'|',u=isN(c.limit)&&c.limit>0&&isN(c.bal)?c.bal/c.limit:null,C=2*Math.PI*80;
-    $('#cdet').innerHTML='<div class="ch"><div><h3>'+esc(c.n)+'</h3><p>Tap any number to change it</p></div><button class="lnk" data-uncard="'+esc(c.id)+'">Remove from cards</button></div>'+
+    $('#cdet').innerHTML='<div class="ch"><div><h3>'+esc(c.n)+'</h3><p>Tap any number to change it</p></div><button class="lnk" data-uncard="'+esc(c.id)+'">Move to loans</button></div>'+
      '<div class="cd2"><div class="uring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16"/><circle cx="100" cy="100" r="80" fill="none" stroke="'+utilCol(u)+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(u!=null?(C*Math.min(1,u)).toFixed(1):0)+' '+C.toFixed(1)+'"/></svg><div><b class="num">'+(u!=null?(u*100).toFixed(0)+'%':'—')+'</b><span>'+(u!=null?'of limit used':'Add your limit')+'</span></div></div>'+
      '<div><div class="fgrid">'+
       '<div><span class="lab">Balance</span><div class="dol"><input class="ed num'+(isN(c.bal)?'':' need')+'" data-f="'+k+'bal" value="'+esc(plain(c.bal))+'" inputmode="decimal" placeholder="Add balance" style="padding-left:22px;font-weight:600"></div></div>'+
@@ -1785,8 +1834,10 @@ document.addEventListener('click',e=>{
   if(el=t.closest('[data-go]')){closeM();go(el.dataset.go,true);return;}
   if(el=t.closest('[data-pdone]')){const P=S.settings.plan||{},id=el.dataset.pdone,d={...(P.done||{})};d[id]=!d[id];put('settings','plan',{...P,done:d});return;}
   if(el=t.closest('[data-ignx]')){const P=S.settings.plan||{},id=el.dataset.ignx;put('settings','plan',{...P,ignore:[...new Set([...(P.ignore||[]),id])].slice(-200)});toast('Won’t count that as extra income',()=>put('settings','plan',P));return;}
+  if(el=t.closest('[data-loan]')){selLoan=el.dataset.loan;render();setTimeout(()=>{const c=$('#ldet');if(c)c.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});},60);return;}
+  if(el=t.closest('[data-ascard]')){const id=el.dataset.ascard,prev=S.debts[id];put('debts',id,{...prev,card:true});selCard=id;toast(prev.n+' moved to credit cards',()=>put('debts',id,prev));return;}
   if(el=t.closest('[data-card]')){selCard=el.dataset.card;render();if(view!=='debts')go('debts',true);setTimeout(()=>{const c=$('#cdet');if(c)c.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});},60);return;}
-  if(el=t.closest('[data-uncard]')){const id=el.dataset.uncard,prev=S.debts[id];put('debts',id,{...prev,card:false});toast(prev.n+' removed from cards',()=>put('debts',id,prev));return;}
+  if(el=t.closest('[data-uncard]')){const id=el.dataset.uncard,prev=S.debts[id];put('debts',id,{...prev,card:false});toast(prev.n+' moved to loans',()=>put('debts',id,prev));return;}
   if(el=t.closest('[data-spendfor]')){logSpend(el.dataset.spendfor);return;}
   if(el=t.closest('[data-sp]')){logSpend(null,el.dataset.sp);return;}
   if(el=t.closest('[data-unbudget]')){const id=el.dataset.unbudget,prev=S.bills[id];put('bills',id,{...prev,budget:false});toast(prev.n+' is no longer a budget (still in Expenses)',()=>put('bills',id,prev));return;}
@@ -1801,6 +1852,7 @@ document.addEventListener('click',e=>{
     clearTimeout(exT);exT=setTimeout(()=>put('settings','main',{...cfg()}),500);return;}
   if(el=t.closest('[data-act]')){const a=el.dataset.act;
     if(a==='addbill'){if(view!=='expenses')go('expenses',true);const id=uid();put('bills',id,{n:'New expense',cat:'Other',amt:null,due:null,o:Date.now()});focusNew('bills|'+id+'|n');}
+    else if(a==='addloan'){const id=uid();put('debts',id,{n:'New loan',bal:null,apr:null,pay:null,orig:null,o:Date.now()});selLoan=id;focusNew('debts|'+id+'|bal');toast('Added a loan. Fill in its balance and rate.');}
     else if(a==='adddebt'){const id=uid();put('debts',id,{n:'New debt',bal:null,apr:null,pay:null,o:Date.now()});focusNew('debts|'+id+'|n');toast('Added a debt. Fill in its balance and rate.');}
     else if(a==='quick')panel('<h3>Log something</h3><div class="sub">What did you just pay for?</div><div class="ql"><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>A debt payment</button><button class="btn" data-act="logspend"><svg class="i"><use href="#i-bag"/></svg>Everyday spending (groceries, food, gas)</button></div>');
     else if(a==='logspend'){closeM();logSpend();}

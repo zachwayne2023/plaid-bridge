@@ -647,7 +647,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 
     <!-- PAYMENTS -->
     <section class="view" id="v-payments" hidden>
-      <div class="ph"><div><h1>Payments</h1><p>Every debt payment you've logged. Tap one to fix or delete it.</p></div><div class="acts"><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>Log a payment</button></div></div>
+      <div class="ph"><div><h1>Payments</h1><p>Every debt payment you've logged. Tap one to fix or delete it.</p></div><div class="acts"><button class="btn" data-act="findhist">Import from bank history</button><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>Log a payment</button></div></div>
       <div class="tiles four">
         <div class="card tile t-sky" style="--i:1"><div class="l"><svg class="i"><use href="#i-cal"/></svg>This month</div><div class="v num" id="yMon">–</div><div class="h" id="yMonH">&nbsp;</div></div>
         <div class="card tile t-cool" style="--i:2"><div class="l"><svg class="i"><use href="#i-up"/></svg>All logged</div><div class="v num" id="yAll">–</div><div class="h" id="yAllH">&nbsp;</div></div>
@@ -710,6 +710,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
           <div data-spn="banks">
             <div class="srow"><div><h4>Automatic updates</h4><p id="bkLast">Balances, payments and budget spending come in from your banks every time you open this, and once a day on their own.</p></div><button class="btn sky" data-act="syncnow">Update now</button></div>
             <div class="srow"><div><h4>Find my recurring bills</h4><p>Looks through your bank history for regular payments and paychecks, then suggests due days and amounts for your expenses. You choose what to apply.</p></div><button class="btn" data-act="findrec">Find recurring bills</button></div>
+            <div class="srow"><div><h4>Import payment history</h4><p>Finds every loan, card and Zelle payment in your bank history and puts the real dates and amounts in your payment log.</p></div><button class="btn" data-act="findhist">Import payments</button></div>
             <div class="srow"><div><h4>Connect another bank</h4><p>Opens your Bank connections page. Your free plan allows 10 bank sign-ins in total.</p></div><a class="btn" href="/banks" style="text-decoration:none;color:var(--text)">Bank connections</a></div>
             <div style="padding-top:12px"><h4 style="font-size:15px;font-weight:500">Your accounts</h4><p style="font-size:13.5px;color:var(--mute);margin-top:2px">Pick what each account is. Cards and loans matched to a debt keep its balance up to date. Checking, savings and retirement count toward your Total wealth on Overview.</p><div id="bkList" style="margin-top:6px"></div></div>
             <div class="srow" style="border-top:1px solid var(--edge);margin-top:8px"><div><h4>Lock this device</h4><p>Forgets your site password on this device.</p></div><button class="btn" data-act="lockdev">Lock</button></div>
@@ -1171,6 +1172,55 @@ function renderSettings(T){
   renderBanks();
 }
 
+
+/* ---------- payment history from banks ---------- */
+let HIST=null;
+async function findHistory(){
+  panel('<h3>Reading your bank history…</h3><div class="sub">Looking for every loan, card and Zelle payment. This can take a little while.</div>');
+  let j;try{j=await api('/api/history');}catch(e){if(e.status!==401)panel('<h3>Couldn’t check right now</h3><div class="sub">'+esc(e.message)+'</div><div class="sb"><button class="btn" data-x="1">Close</button></div>');return;}
+  const debts=S.debts,by={};
+  j.payments.forEach(p=>{if(debts[p.debt])(by[p.debt]=by[p.debt]||[]).push(p);});
+  Object.keys(by).forEach(id=>{const card=by[id].some(p=>p.side==='card');const seen=new Set();by[id]=by[id].filter(p=>(card?p.side==='card':true)&&!seen.has(p.tx)&&seen.add(p.tx)).sort((a,b)=>a.date.localeCompare(b.date));});
+  const zg={};j.zelle.forEach(z=>{const k=z.who.toLowerCase();(zg[k]=zg[k]||{who:z.who,items:[]}).items.push(z);});
+  const zl=Object.values(zg).sort((a,b)=>b.items.length-a.items.length);
+  const dadId=(list('debts').find(d=>/dad/i.test(d.n))||{}).id;
+  HIST={by,zl,dadId};
+  const span=a=>a.length?dLabel(a[0].date)+' – '+dLabel(a[a.length-1].date):'';
+  const tot=a=>a.reduce((s,p)=>s+p.amount,0);
+  let html='<h3>Payment history from your banks</h3><div class="sub">Every payment found in your connected banks. Checked items replace the matching entries in your payment log with the real dates and amounts. Older payments from before the bank history starts stay as they are.</div>';
+  if(Object.keys(j.coverage).length)html+='<div class="s" style="font-size:13px;color:var(--mute);margin-top:8px">History available: '+Object.entries(j.coverage).map(([k,v])=>esc(k)+' from '+esc(dLabel(v.from))).join(' · ')+'</div>';
+  if(j.notes.length)html+='<div class="callout warn" style="margin-top:12px"><svg class="i"><use href="#i-info"/></svg><span>'+j.notes.map(esc).join('<br>')+'</span></div>';
+  const ids=Object.keys(by).sort((a,b)=>(debts[a].o??0)-(debts[b].o??0));
+  if(ids.length)html+='<div class="rqg">Loan and card payments</div>'+ids.map(id=>{const a=by[id],d=debts[id];
+    return '<label class="rq"><input type="checkbox" data-hd="'+esc(id)+'" checked><div><div class="n">'+esc(d.n)+' · '+plural(a.length,'payment')+' · '+money(tot(a))+'</div><div class="s">'+esc(span(a))+' · '+(a[0].side==='card'?'from the '+esc(a[0].institution)+' account':'paid from checking')+'</div><div class="rch" style="color:var(--mute)">'+a.slice(-4).reverse().map(p=>esc(dLabel(p.date))+' '+money(p.amount)).join(' · ')+(a.length>4?' …':'')+'</div></div></label>';}).join('');
+  if(zl.length&&dadId)html+='<div class="rqg">Zelle payments: check the person who is Dad (counts as '+esc(debts[dadId].n)+')</div>'+zl.map((g,i)=>'<label class="rq"><input type="checkbox" data-hz="'+i+'"'+(/\bdad\b/i.test(g.who)?' checked':'')+'><div><div class="n">'+esc(g.who)+' · '+plural(g.items.length,'payment')+' · '+money(tot(g.items))+'</div><div class="s">'+esc(span(g.items.slice().sort((a,b)=>a.date.localeCompare(b.date))))+'</div></div></label>').join('');
+  if(dadId&&isN(debts[dadId].orig))html+='<label class="rq" style="margin-top:6px"><input type="checkbox" data-hb="1" checked><div><div class="n">Update '+esc(debts[dadId].n)+' balance</div><div class="s">Sets it to the original '+money(debts[dadId].orig,false)+' minus every payment in the log.</div></div></label>';
+  if(!ids.length&&!zl.length)html+='<div class="empty">No payments found yet. If you just connected a bank, its history can take a few minutes to load.</div>';
+  html+='<div class="sb"><button class="btn" data-x="1">Cancel</button>'+(ids.length||zl.length?'<button class="btn sky" data-act="applyhist">Update payment log</button>':'')+'</div>';
+  panel(html);
+}
+function mergeHistory(debtId,found,label){
+  const pays=list('pays').filter(p=>p.debt===debtId);
+  const foundIds=new Set(found.map(p=>'bx'+p.tx.replace(/[^\w-]/g,'').slice(0,60)));
+  const undated=pays.filter(p=>!p.d&&!foundIds.has(p.id)).sort((a,b)=>(a.at||0)-(b.at||0));
+  const keep=Math.max(0,undated.length-found.length);
+  undated.slice(keep).forEach(p=>del('pays',p.id));
+  // drop hand-entered dated payments that the bank now shows (same amount within ~3 days)
+  pays.filter(p=>p.d&&!p.auto&&!foundIds.has(p.id)).forEach(p=>{if(found.some(f=>Math.abs(f.amount-p.amt)<1&&Math.abs(Date.parse(f.date)-Date.parse(p.d))<=3*864e5))del('pays',p.id);});
+  found.forEach(f=>put('pays','bx'+f.tx.replace(/[^\w-]/g,'').slice(0,60),{debt:debtId,amt:Math.round(f.amount*100)/100,d:f.date,note:label,auto:true,hist:true,at:Date.parse(f.date)}));
+  return found.length;
+}
+function applyHistory(){
+  if(!HIST)return;let n=0;
+  document.querySelectorAll('[data-hd]').forEach(el=>{if(el.checked){const id=el.dataset.hd;n+=mergeHistory(id,HIST.by[id],'From bank history');}});
+  if(HIST.dadId){const z=[];document.querySelectorAll('[data-hz]').forEach(el=>{if(el.checked)z.push(...HIST.zl[+el.dataset.hz].items);});
+    if(z.length){const seen=new Set();n+=mergeHistory(HIST.dadId,z.filter(p=>!seen.has(p.tx)&&seen.add(p.tx)).sort((a,b)=>a.date.localeCompare(b.date)),'Zelle');}
+    const hb=document.querySelector('[data-hb]'),d=S.debts[HIST.dadId];
+    if(hb&&hb.checked&&d&&isN(d.orig)){const paid=list('pays').filter(p=>p.debt===HIST.dadId).reduce((s,p)=>s+(isN(p.amt)?p.amt:0),0);put('debts',HIST.dadId,{...d,bal:Math.max(0,Math.round((d.orig-paid)*100)/100)});}}
+  closeM();toast(n?'Payment log updated with '+plural(n,'payment')+' from your banks':'Nothing changed');
+  if(view!=='payments')go('payments',true);
+}
+
 /* ---------- recurring bills from bank history ---------- */
 const BILL_ALIASES=[[/insur/,['progressive','geico','state farm','allstate','liberty mutual','insurance','usaa']],[/nissan|car loan|auto loan/,['ally','nissan']],[/rent/,['rent','apartment','property','realty','residential','bilt','zillow']],
  [/phone/,['verizon','t-mobile','tmobile','at&t','att wireless','mint mobile','visible','cricket']],[/electric/,['fpl','florida power','electric','duke energy','eversource','power & light']],[/internet|wifi/,['xfinity','comcast','spectrum','fios','hotwire','att internet','internet']],
@@ -1450,6 +1500,8 @@ document.addEventListener('click',e=>{
     else if(a==='syncnow'){refreshBanks(true);}
     else if(a==='addasset'){addAsset();}
     else if(a==='findrec'){findRecurring();}
+    else if(a==='findhist'){findHistory();}
+    else if(a==='applyhist'){applyHistory();}
     else if(a==='applyrec'){applyRecurring();}
     else if(a==='lockdev'){try{localStorage.removeItem('df-key');}catch(x){}KEY='';location.reload();}
     else if(a==='wimport'){if(importBackup($('#wbox').value)){closeM();setTimeout(()=>{flush();inflight.then(()=>refreshBanks(true));},300);}}

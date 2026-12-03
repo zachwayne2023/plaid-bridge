@@ -329,7 +329,7 @@ select.in option{background:#111a20}
 
 .nb.more{display:none}
 .navsep{height:1px;background:var(--edge);margin:8px 6px}
-@media(max-width:860px){.nb.xm{display:none}.nb.more{display:flex}.navsep{display:none}}
+@media(max-width:860px){.nb.xm{display:none}.nb.more{display:flex}.navsep{display:none}.nb{order:var(--mo,20)}}
 /* cards */
 .cardrow{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 20px;scrollbar-width:none}
 .cardrow::-webkit-scrollbar{display:none}
@@ -1434,7 +1434,7 @@ function render(){
   const T=totals();
   IDX={};T.live.slice().sort((x,y)=>y.bal-x.bal).forEach((d,i)=>IDX[d.id]=i);T.debts.forEach((d,i)=>{if(!(d.id in IDX))IDX[d.id]=T.live.length+i;});
   GI={};{const cs=T.debts.filter(d=>d.card).sort((a,b)=>(a.o??0)-(b.o??0));cs.forEach((d,i)=>GI[d.id]=i);T.debts.filter(d=>!d.card).sort((a,b)=>(a.o??0)-(b.o??0)).forEach((d,i)=>GI[d.id]=cs.length+i);}
-  applyNavOrder();
+  applyNavOrder();applyMobileTabs();
   renderOverview(T);renderCards(T);renderExpenses(T);renderBudgets(T);renderDebts(T);renderPayments(T);renderGoals(T);renderSettings(T);
   const be=$('#bdgEx');be.hidden=!T.missing;be.textContent=T.missing;
   const bd=$('#bdgDe');bd.hidden=!T.gaps;bd.textContent=T.gaps;
@@ -1476,6 +1476,19 @@ document.addEventListener('scroll',()=>{const b=document.querySelector('.bar');i
 const navEl=$('#nav');let drag=null,justDragged=false;
 const orderable=()=>[...navEl.querySelectorAll('.nb[data-v]')].filter(b=>b.dataset.v!=='settings');
 const navOrder=()=>orderable().map(b=>b.dataset.v);
+/* phone tab bar: Overview first, then the next 3 pages in your desktop menu order, then More */
+const TABS_MID=3;
+function applyMobileTabs(){
+  const mid=navOrder().filter(v=>v!=='overview').slice(0,TABS_MID);
+  navEl.querySelectorAll('.nb[data-v]').forEach(b=>{const v=b.dataset.v,i=mid.indexOf(v);
+    b.classList.toggle('xm',!(v==='overview'||i>=0));b.style.setProperty('--mo',v==='overview'?0:i>=0?i+1:20);});
+  const mb=$('#moreBtn');if(mb)mb.style.setProperty('--mo',10);
+  if(typeof placePill==='function')placePill(false);
+}
+function morePanel(){
+  const hidden=[...navEl.querySelectorAll('.nb.xm[data-v]')].filter(b=>b.dataset.v!=='settings');const set=navEl.querySelector('.nb[data-v="settings"]');
+  panel('<h3>More</h3><div class="ql">'+[...hidden,set].filter(Boolean).map(b=>'<button class="btn" data-go="'+b.dataset.v+'">'+b.querySelector('svg').outerHTML+esc(b.querySelector('span').textContent)+'</button>').join('')+'</div>');
+}
 function applyNavOrder(){const o=cfg().nav;if(!Array.isArray(o)||drag)return;const want=o.filter(v=>VIEWS.includes(v)&&v!=='settings');const cur=navOrder().filter(v=>want.includes(v));if(cur.join()===want.join())return;
   const sep=navEl.querySelector('.navsep');want.forEach(v=>{const b=navEl.querySelector('.nb[data-v="'+v+'"]');if(b)navEl.insertBefore(b,sep);});placePill(false);}
 navEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.nb[data-v]');if(!b||b.dataset.v==='settings'||e.button!==0||matchMedia('(max-width:860px)').matches)return;
@@ -1490,11 +1503,11 @@ window.addEventListener('pointermove',e=>{if(!drag)return;const b=drag.b;
     if(!RM)items.forEach(x=>{const d=first.get(x)-x.getBoundingClientRect().top;if(d)x.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.75,.2,1)'});});
     placePill(false);}
   b.style.transform='translateY('+((e.clientY-drag.y0)-(b.offsetTop-drag.top0))+'px)';});
-function endDrag(){if(!drag)return;const d=drag;drag=null;if(!d.on)return;d.b.classList.remove('dragging');d.b.style.transform='';justDragged=true;setTimeout(()=>justDragged=false,50);placePill(false);
+function endDrag(){if(!drag)return;const d=drag;drag=null;if(!d.on)return;setTimeout(applyMobileTabs,0);d.b.classList.remove('dragging');d.b.style.transform='';justDragged=true;setTimeout(()=>justDragged=false,50);placePill(false);
   const o=navOrder(),prev=cfg();if((prev.nav||[]).join()!==o.join()){put('settings','main',{...prev,nav:o});toast('Menu order saved',()=>put('settings','main',prev));}}
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 orderable().forEach(b=>b.classList.add('drag-ok'));
-$('#nav').addEventListener('click',e=>{if(justDragged){e.stopPropagation();return;}const b=e.target.closest('.nb');if(!b)return;if(b.dataset.more){panel('<h3>More</h3><div class="ql">'+[['cards','card','Cards'],['expenses','wallet','Expenses'],['payments','repeat','Payments'],['settings','gear','Settings']].map(([v,i,l])=>'<button class="btn" data-go="'+v+'"><svg class="i"><use href="#i-'+i+'"/></svg>'+l+'</button>').join('')+'</div>');return;}go(b.dataset.v,true);});
+$('#nav').addEventListener('click',e=>{if(justDragged){e.stopPropagation();return;}const b=e.target.closest('.nb');if(!b)return;if(b.dataset.more){morePanel();return;}go(b.dataset.v,true);});
 function placeSeg2(){const s=$('#sseg'),on=s.querySelector('button.on'),sp=s.querySelector('.sp2');if(on&&on.offsetParent){sp.style.left=on.offsetLeft+'px';sp.style.width=on.offsetWidth+'px';}}
 $('#sseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stab=b.dataset.st;$('#sseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-spn]').forEach(p=>p.hidden=p.dataset.spn!==stab);placeSeg2();});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));

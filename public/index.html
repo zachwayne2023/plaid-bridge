@@ -458,6 +458,15 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 .wh{font-size:12.5px;color:var(--mute);margin:12px 0 2px;display:flex;justify-content:space-between}
 .wh:first-child{margin-top:0}
 @media(max-width:560px){.vs .r{grid-template-columns:70px minmax(0,1fr) 92px}.wrow .dol .ed{width:110px}}
+.rq{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--edge)}
+.rq:last-child{border-bottom:0}
+.rq input[type=checkbox]{width:20px;height:20px;accent-color:var(--sky);margin-top:2px}
+.rq .n{font-weight:500}.rq .s{font-size:13px;color:var(--mute);margin-top:2px;line-height:1.45}
+.rq .rch{font-size:13.5px;margin-top:4px;color:var(--text)}
+.rq .rch b{color:var(--sky);font-weight:600}
+.rq select.in,.rq input.in{min-height:40px;padding:6px 10px;font-size:14px}
+.rqg{font-size:12.5px;color:var(--mute);margin:18px 0 0;text-transform:none}
+.sheet:has(.rq){max-width:620px}
 @media(prefers-reduced-motion:reduce){*,.bg i{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -611,7 +620,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 
     <!-- EXPENSES -->
     <section class="view" id="v-expenses" hidden>
-      <div class="ph"><div><h1>Expenses</h1><p>Everything that leaves your account each month. Tap any name or amount to change it. It saves by itself.</p></div><div class="acts"><button class="btn sky" data-act="addbill">+ Add expense</button></div></div>
+      <div class="ph"><div><h1>Expenses</h1><p>Everything that leaves your account each month. Tap any name or amount to change it. It saves by itself.</p></div><div class="acts"><button class="btn" data-act="findrec">Find recurring bills</button><button class="btn sky" data-act="addbill">+ Add expense</button></div></div>
       <div class="tiles four">
         <div class="card tile t-sky" style="--i:1"><div class="l"><svg class="i"><use href="#i-in"/></svg>Money in</div><div class="v num" id="eIn">–</div><div class="h">pay + freelance</div></div>
         <div class="card tile t-cool" style="--i:2"><div class="l"><svg class="i"><use href="#i-wallet"/></svg>Expenses</div><div class="v num" id="eOut">–</div><div class="h" id="eOutH">&nbsp;</div></div>
@@ -700,6 +709,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
           <div class="seg stabs" id="sseg"><span class="sp2"></span><button data-st="banks" class="on">Banks</button><button data-st="profile">Profile</button><button data-st="circle">Debt circle</button><button data-st="look">Appearance</button><button data-st="data">Data</button></div>
           <div data-spn="banks">
             <div class="srow"><div><h4>Automatic updates</h4><p id="bkLast">Balances, payments and budget spending come in from your banks every time you open this, and once a day on their own.</p></div><button class="btn sky" data-act="syncnow">Update now</button></div>
+            <div class="srow"><div><h4>Find my recurring bills</h4><p>Looks through your bank history for regular payments and paychecks, then suggests due days and amounts for your expenses. You choose what to apply.</p></div><button class="btn" data-act="findrec">Find recurring bills</button></div>
             <div class="srow"><div><h4>Connect another bank</h4><p>Opens your Bank connections page. Your free plan allows 10 bank sign-ins in total.</p></div><a class="btn" href="/banks" style="text-decoration:none;color:var(--text)">Bank connections</a></div>
             <div style="padding-top:12px"><h4 style="font-size:15px;font-weight:500">Your accounts</h4><p style="font-size:13.5px;color:var(--mute);margin-top:2px">Pick what each account is. Cards and loans matched to a debt keep its balance up to date. Checking, savings and retirement count toward your Total wealth on Overview.</p><div id="bkList" style="margin-top:6px"></div></div>
             <div class="srow" style="border-top:1px solid var(--edge);margin-top:8px"><div><h4>Lock this device</h4><p>Forgets your site password on this device.</p></div><button class="btn" data-act="lockdev">Lock</button></div>
@@ -1160,6 +1170,70 @@ function renderSettings(T){
   applyAccent(cur);
   renderBanks();
 }
+
+/* ---------- recurring bills from bank history ---------- */
+const BILL_ALIASES=[[/insur/,['progressive','geico','state farm','allstate','liberty mutual','insurance','usaa']],[/nissan|car loan|auto loan/,['ally','nissan']],[/rent/,['rent','apartment','property','realty','residential','bilt','zillow']],
+ [/phone/,['verizon','t-mobile','tmobile','at&t','att wireless','mint mobile','visible','cricket']],[/electric/,['fpl','florida power','electric','duke energy','eversource','power & light']],[/internet|wifi/,['xfinity','comcast','spectrum','fios','hotwire','att internet','internet']],
+ [/amex|american express/,['american express','amex']],[/apple card/,['applecard','apple card','gs bank','goldman']],[/discover card/,['discover card','discover']],[/student/,['student','dept ed','navient','nelnet','mohela','aidvantage','discover student']],
+ [/adobe/,['adobe']],[/amazon/,['amazon prime','prime membership','amazon']],[/claude/,['anthropic','claude']],[/icloud/,['icloud','apple.com/bill','apple com bill','apple.com bill']],[/youtube/,['youtube']],[/renters/,['lemonade','renters']],[/gym|fitness/,['planet fitness','la fitness','equinox','gym','crunch']],[/netflix/,['netflix']],[/spotify/,['spotify']],[/dad/,['dad']]];
+const FREQ={WEEKLY:[52/12,'every week'],BIWEEKLY:[26/12,'every 2 weeks'],SEMI_MONTHLY:[2,'twice a month'],MONTHLY:[1,'monthly'],ANNUALLY:[1/12,'yearly'],UNKNOWN:[1,'']};
+function billMatch(bills,st){
+  const text=(st.merchant+' '+st.description).toLowerCase();let best=null,score=0;
+  for(const b of bills){const n=(b.n||'').toLowerCase();let s=0;
+    for(const [re,al] of BILL_ALIASES)if(re.test(n))for(const a of al)if(text.includes(a))s=Math.max(s,a.length+5);
+    for(const w of n.split(/[^a-z0-9]+/))if(w.length>3&&!['card','loan','bill','insurance'].includes(w)&&text.includes(w))s=Math.max(s,w.length);
+    if(s>score){score=s;best=b;}}
+  return score?best:null;
+}
+function guessCat(st){const c=st.category,d=st.detail||'';
+  if(c==='RENT_AND_UTILITIES')return /RENT/.test(d)?'Housing':'Utilities';
+  if(c==='LOAN_PAYMENTS')return /CAR/.test(d)?'Car':'Debt Payments';
+  if(c==='ENTERTAINMENT'||/SUBSCRIPTION/.test(d)||c==='GENERAL_SERVICES')return 'Subscriptions';
+  if(c==='TRANSPORTATION')return 'Car';if(/INSURANCE/.test(d))return 'Car';return 'Other';}
+const dayOf=s=>s?parseInt(s.slice(8,10),10):null;
+let REC=null;
+async function findRecurring(){
+  panel('<h3>Looking through your history…</h3><div class="sub">This takes a few seconds.</div>');
+  let j;try{j=await api('/api/recurring');}catch(e){if(e.status!==401)panel('<h3>Couldn’t check right now</h3><div class="sub">'+esc(e.message)+'</div><div class="sb"><button class="btn" data-x="1">Close</button></div>');return;}
+  const bills=list('bills').filter(b=>!b.budget);const used=new Set();const matched=[],extra=[];
+  const outs=j.outflows.filter(s=>s.frequency!=='UNKNOWN'||s.count>=3).filter(s=>s.status!=='TOMBSTONED')
+    .sort((a,b)=>(b.last||'').localeCompare(a.last||''));
+  const seenKey=new Set();
+  for(const st of outs){
+    const key=(st.merchant||st.description).toLowerCase().replace(/[^a-z]/g,'').slice(0,18);if(seenKey.has(key))continue;seenKey.add(key);
+    if(st.category==='TRANSFER_OUT'&&!/dad|zelle|venmo/i.test(st.description))continue;
+    if(['FOOD_AND_DRINK','GENERAL_MERCHANDISE'].includes(st.category)&&!/SUBSCRIPTION/.test(st.detail||''))continue;
+    const [k,fl]=FREQ[st.frequency]||FREQ.UNKNOWN;const amt=Math.round((st.lastAmt||st.avg||0)*k*100)/100;const due=dayOf(st.next)||dayOf(st.last);
+    const b=billMatch(bills.filter(x=>!used.has(x.id)),st);
+    if(b){used.add(b.id);const ch=[];
+      if(due&&b.due!==due)ch.push(['due',due,'Due day: '+(b.due?ord(b.due):'none')+' → <b>'+ord(due)+'</b>']);
+      if(amt&&(!isN(b.amt)||Math.abs(b.amt-amt)>0.5))ch.push(['amt',amt,'Amount: '+(isN(b.amt)?money(b.amt):'none')+' → <b>'+money(amt)+'</b>']);
+      if(ch.length)matched.push({b,st,ch,fl,def:ch.every(c=>(c[0]==='due'&&!b.due)||(c[0]==='amt'&&!isN(b.amt)))});}
+    else if(st.active&&amt>0)extra.push({st,amt,due,fl,cat:guessCat(st)});
+  }
+  const pay=j.inflows.filter(s=>s.category==='INCOME'&&s.active).sort((a,b)=>(b.avg||0)-(a.avg||0))[0];
+  REC={matched,extra,pay};
+  const nm=st=>esc(st.merchant||st.description);
+  const src=(st,fl)=>esc(st.institution)+(fl?' · '+fl:'')+(st.last?' · last '+esc(dLabel(st.last)):'')+(st.count?' · '+st.count+' payments seen':'');
+  let html='<h3>Recurring payments found</h3><div class="sub">From your bank history. Check the ones you want to apply. Anything you already set stays as is unless you check it.</div>';
+  if(j.notes.length)html+='<div class="callout warn" style="margin-top:12px"><svg class="i"><use href="#i-info"/></svg><span>'+j.notes.map(esc).join('<br>')+'</span></div>';
+  if(matched.length)html+='<div class="rqg">Updates to your expenses</div>'+matched.map((m,i)=>'<label class="rq"><input type="checkbox" data-rm="'+i+'"'+(m.def?' checked':'')+'><div><div class="n">'+esc(m.b.n)+' <span style="color:var(--mute);font-weight:400">← '+nm(m.st)+'</span></div><div class="rch">'+m.ch.map(c=>c[2]).join(' · ')+'</div><div class="s">'+src(m.st,m.fl)+'</div></div></label>').join('');
+  if(extra.length)html+='<div class="rqg">Other regular payments (not in your expenses yet)</div>'+extra.map((x,i)=>'<label class="rq"><input type="checkbox" data-rx="'+i+'"><div><div class="n">'+nm(x.st)+' · '+money(x.amt)+' a month'+(x.due?' · due the '+ord(x.due):'')+'</div><div class="s">'+src(x.st,x.fl)+'</div><select class="in" data-rxc="'+i+'" style="margin-top:6px;max-width:220px">'+CATS.map(c=>'<option'+(c===x.cat?' selected':'')+'>'+c+'</option>').join('')+'</select></div></label>').join('');
+  if(pay){const [k,fl]=FREQ[pay.frequency]||FREQ.UNKNOWN;const m=Math.round((pay.lastAmt||pay.avg)*k*100)/100;REC.payM=m;
+    html+='<div class="rqg">Paycheck</div><label class="rq"><input type="checkbox" data-rp="1"'+(cfg().pay?'':' checked')+'><div><div class="n">Set take-home pay to '+money(m)+' a month</div><div class="s">'+nm(pay)+' · '+money(pay.lastAmt||pay.avg)+' '+(fl||'')+' · now '+money(cfg().pay||0)+'</div></div></label>';}
+  if(!matched.length&&!extra.length&&!pay)html+='<div class="empty">No regular payments found yet. If you just connected a bank, its history can take a few minutes to load.</div>';
+  html+='<div class="sb"><button class="btn" data-x="1">Cancel</button>'+(matched.length||extra.length||pay?'<button class="btn sky" data-act="applyrec">Apply checked</button>':'')+'</div>';
+  panel(html);
+}
+function applyRecurring(){
+  if(!REC)return;let n=0;
+  document.querySelectorAll('[data-rm]').forEach(el=>{if(!el.checked)return;const m=REC.matched[+el.dataset.rm],b={...S.bills[m.b.id]};m.ch.forEach(([f,v])=>b[f]=v);put('bills',m.b.id,b);n++;});
+  document.querySelectorAll('[data-rx]').forEach(el=>{if(!el.checked)return;const i=+el.dataset.rx,x=REC.extra[i],cat=(document.querySelector('[data-rxc="'+i+'"]')||{}).value||x.cat;
+    put('bills',uid(),{n:(x.st.merchant||x.st.description).slice(0,40),cat,amt:x.amt,due:x.due||null,auto:false,note:'Found in bank history',o:Date.now()});n++;});
+  const rp=document.querySelector('[data-rp]');if(rp&&rp.checked&&REC.payM){put('settings','main',{...cfg(),pay:REC.payM});n++;}
+  closeM();toast(n?'Applied '+plural(n,'change'):'Nothing applied');
+}
+
 function renderBanks(){
   const ids=Object.keys(ACCTS),ds=list('debts').sort((a,b)=>(a.o??0)-(b.o??0)),l=cfg().lastSync,s=cfg().lastSyncSummary;
   $('#bkLast').textContent=(l?'Last update '+ago(l)+(s&&s.banks?' from '+plural(s.banks,'bank'):'')+'. ':'Not updated yet. ')+'Runs every time you open this, and once a day on its own.';
@@ -1375,6 +1449,8 @@ document.addEventListener('click',e=>{
     else if(a==='logspend'){closeM();logSpend();}
     else if(a==='syncnow'){refreshBanks(true);}
     else if(a==='addasset'){addAsset();}
+    else if(a==='findrec'){findRecurring();}
+    else if(a==='applyrec'){applyRecurring();}
     else if(a==='lockdev'){try{localStorage.removeItem('df-key');}catch(x){}KEY='';location.reload();}
     else if(a==='wimport'){if(importBackup($('#wbox').value)){closeM();setTimeout(()=>{flush();inflight.then(()=>refreshBanks(true));},300);}}
     else if(a==='addcard'){closeM();const id=uid();put('debts',id,{n:'New card',bal:null,apr:null,pay:null,limit:null,card:true,o:Date.now()});selCard=id;if(view!=='cards')go('cards',true);focusNew('debts|'+id+'|bal');toast('Added a card. Rename it on the Debts page.');}

@@ -221,6 +221,17 @@ select.ed option{background:#111a20;color:var(--text)}
 .er:hover{background:rgba(255,255,255,.025)}
 .er .ic{width:34px;height:34px;border-radius:10px}
 .tot{display:flex;justify-content:space-between;padding:16px 18px;font-weight:500}
+.fbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 10px 4px}
+.fbar .fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fbar .fl{font-size:12px;color:var(--mute);margin-right:2px}
+.fchip{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.fchip:hover{background:rgba(255,255,255,.07)}
+.fchip.on{background:var(--sky);border-color:var(--sky);color:#05243a;font-weight:600}
+.fnote{font-size:12.5px;color:var(--mute);padding:6px 10px 0}
+.er .ic.dh{cursor:grab;touch-action:none;position:relative}
+.er .ic.dh:hover::after{content:'';position:absolute;inset:-3px;border-radius:12px;border:1px dashed rgba(255,255,255,.25)}
+.er.edrag{position:relative;z-index:5;background:rgba(20,30,40,.96);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:none}
+.er.edrag .ic.dh{cursor:grabbing}
 .tot b{font-size:20px;font-weight:600}
 @media(max-width:720px){
   .lh{display:none}
@@ -1001,18 +1012,55 @@ let IDX={};function T_idx(d){return IDX[d.id]||0;}
 
 /* ---------- expenses ---------- */
 function catSel(f,v){return '<select class="ed" data-f="'+f+'" aria-label="Category">'+CATS.concat(CATS.includes(v)||!v?[]:[v]).map(c=>'<option'+(c===v?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>';}
+/* expenses: sort, price filter, drag to reorder */
+let EXV=[],EXDRAG=false,edrag=null;
+const EXR={all:['All',0,Infinity],u50:['Under $50',0,50],m:['$50 – $200',50,200],o200:['Over $200',200,Infinity]};
+function exPref(){try{const o=JSON.parse(localStorage.getItem('df-exf')||'{}');return{sort:['mine','high','low'].includes(o.sort)?o.sort:'mine',range:EXR[o.range]?o.range:'all'};}catch(e){return{sort:'mine',range:'all'};}}
+function setExPref(k,v){const o=exPref();o[k]=v;try{localStorage.setItem('df-exf',JSON.stringify(o));}catch(e){}schedule();}
+function expFilterBar(bills){
+  const f=exPref(),[,lo,hi]=EXR[f.range];
+  let v=bills.filter(b=>f.range==='all'||(isN(b.amt)&&b.amt>=lo&&b.amt<hi));
+  if(f.sort!=='mine')v=v.slice().sort((a,b)=>{const x=isN(a.amt)?a.amt:-1,y=isN(b.amt)?b.amt:-1;return f.sort==='high'?y-x:x-y;});
+  EXV=v;EXDRAG=f.sort==='mine'&&f.range==='all'&&v.length>1;
+  if(!bills.length)return '';
+  const chip=(k,val,label)=>'<button class="fchip'+(f[k]===val?' on':'')+'" data-exf="'+k+'|'+val+'" aria-pressed="'+(f[k]===val)+'">'+label+'</button>';
+  const sum=v.reduce((s,b)=>s+(isN(b.amt)?b.amt:0),0);
+  return '<div class="fbar"><div class="fg"><span class="fl">Sort</span>'+chip('sort','mine','My order')+chip('sort','high','Price: high to low')+chip('sort','low','Price: low to high')+'</div>'+
+    '<div class="fg"><span class="fl">Price</span>'+Object.entries(EXR).map(([k,[l]])=>chip('range',k,l)).join('')+'</div></div>'+
+    '<div class="fnote">'+(f.range!=='all'?'Showing '+v.length+' of '+plural(bills.length,'expense')+' · '+money(sum)+' a month. ':'')+(EXDRAG?'Drag an expense by its icon to move it.':'To drag expenses into your own order, pick “My order” and “All”.')+'</div>';
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-exf]');if(!c)return;const[k,v]=c.dataset.exf.split('|');setExPref(k,v);});
+document.addEventListener('pointerdown',e=>{const hd=e.target.closest('.er .ic.dh');if(!hd||(e.button!==undefined&&e.button!==0))return;const r=hd.closest('.er');
+  e.preventDefault();edrag={r,y0:e.clientY,top0:r.offsetTop,on:false,id:e.pointerId,list:r.parentNode};});
+window.addEventListener('pointermove',e=>{if(!edrag)return;const r=edrag.r;
+  if(!edrag.on){if(Math.abs(e.clientY-edrag.y0)<4)return;edrag.on=true;r.classList.add('edrag');try{r.setPointerCapture(edrag.id);}catch(x){}}
+  e.preventDefault();
+  const rows=[...edrag.list.querySelectorAll('.er[data-bid]')].filter(x=>x!==r);
+  const before=rows.find(x=>{const b=x.getBoundingClientRect();return e.clientY<b.top+b.height/2;});
+  const target=before||edrag.list.querySelector('.tot');
+  if(r.nextElementSibling!==target){const first=new Map(rows.map(x=>[x,x.getBoundingClientRect().top]));edrag.list.insertBefore(r,target);
+    if(!RM)rows.forEach(x=>{const d=first.get(x)-x.getBoundingClientRect().top;if(d)x.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.75,.2,1)'});});}
+  r.style.transform='translateY('+((e.clientY-edrag.y0)-(r.offsetTop-edrag.top0))+'px)';},{passive:false});
+function endExDrag(){if(!edrag)return;const d=edrag;edrag=null;if(!d.on)return;d.r.classList.remove('edrag');d.r.style.transform='';
+  const ids=[...d.list.querySelectorAll('.er[data-bid]')].map(x=>x.dataset.bid);const prev={};let changed=0;
+  ids.forEach((id,i)=>{const b=S.bills[id];if(!b)return;prev[id]=b.o;if(b.o!==i){put('bills',id,{...b,o:i});changed++;}});
+  if(changed)toast('Expense order saved',()=>{Object.entries(prev).forEach(([id,o])=>{const b=S.bills[id];if(b){const n={...b};if(o===undefined)delete n.o;else n.o=o;put('bills',id,n);}});});
+  else schedule();}
+window.addEventListener('pointerup',endExDrag);window.addEventListener('pointercancel',endExDrag);
 function renderExpenses(T){
+  if(edrag)return;
   $('#eIn').textContent=money(T.inc);$('#eOut').textContent=money(T.out);$('#eOutH').textContent=T.missing?T.missing+' still need an amount':plural(T.bills.length,'expense');
   const L=$('#eLeft');L.textContent=money(T.left);L.className='v num '+(T.left<0?'red':'sky');$('#eLeftH').textContent=T.inc?(T.left/T.inc*100).toFixed(0)+'% of income':'add your pay below';
   $('#eDay').textContent=money(Math.max(0,T.left)*12/365);
   $('#bills').innerHTML='<div class="inc"><div><label for="inPay">Take-home pay / month</label><div class="dol"><input class="ed" id="inPay" data-f="settings|main|pay" inputmode="decimal" placeholder="0.00"></div></div><div><label for="inFree">Freelance / month (average)</label><div class="dol"><input class="ed" id="inFree" data-f="settings|main|free" inputmode="decimal" placeholder="0.00"></div></div></div>'+
+   expFilterBar(T.bills)+
    '<div class="lh"><span></span><span>Expense</span><span>Category</span><span>Due day</span><span>Per month</span><span></span></div>'+
-   (T.bills.length?T.bills.map(b=>{const k='bills|'+b.id+'|';
-    return '<div class="er">'+icon(CICO[b.cat]||'dot',CCOL[b.cat])+
+   (T.bills.length?(EXV.length?EXV.map(b=>{const k='bills|'+b.id+'|';
+    return '<div class="er" data-bid="'+esc(b.id)+'">'+(EXDRAG?'<span class="ic dh" data-dh="1" style="color:'+(CCOL[b.cat]||'var(--sky)')+'" title="Drag to reorder" aria-label="Drag to reorder '+esc(b.n)+'"><svg class="i"><use href="#i-'+(CICO[b.cat]||'dot')+'"/></svg></span>':icon(CICO[b.cat]||'dot',CCOL[b.cat]))+
      '<input class="ed nm" data-f="'+k+'n" value="'+esc(b.n)+'" placeholder="Name" maxlength="40" aria-label="Expense name">'+
      '<div class="meta">'+catSel(k+'cat',b.cat)+'<input class="ed num" data-f="'+k+'due" value="'+(b.due?esc(b.due):'')+'" inputmode="numeric" placeholder="Due" maxlength="2" aria-label="Due day of month" title="Day of the month it’s due"></div>'+
      '<div class="aw dol"><input class="ed amt num'+(isN(b.amt)?'':' need')+'" data-f="'+k+'amt" value="'+esc(plain(b.amt))+'" inputmode="decimal" placeholder="Add amount" aria-label="Monthly amount"></div>'+
-     '<button class="del" data-delbill="'+esc(b.id)+'" aria-label="Delete '+esc(b.n)+'" title="Delete">×</button></div>';}).join(''):'<div class="empty">No expenses yet. Tap “Add expense”.</div>')+
+     '<button class="del" data-delbill="'+esc(b.id)+'" aria-label="Delete '+esc(b.n)+'" title="Delete">×</button></div>';}).join(''):'<div class="empty">No expenses in this price range.</div>'):'<div class="empty">No expenses yet. Tap “Add expense”.</div>')+
    '<div class="tot"><span>Total per month</span><b class="num">'+money(T.out)+'</b></div>';
   const c=cfg();for(const[id,f]of[['inPay','pay'],['inFree','free']]){const el=document.getElementById(id);if(el)el.value=plain(c[f]);}
   $('#exSub').textContent=money(T.out)+' a month'+(T.missing?' · '+T.missing+' missing an amount':'');

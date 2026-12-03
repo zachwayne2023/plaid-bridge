@@ -1,0 +1,11 @@
+{
+  "name": "plaid-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private bridge between Plaid and Zach's Debt-Free Tracker. Holds the Plaid keys and bank connections; hands read-only data to the tracker's daily sync.",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "plaid": "^52.0.0"
+  }
+}

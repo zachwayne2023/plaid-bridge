@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Debt-Free Tracker</title>
+<title>Finance Tracker</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#05090c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finance">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +55,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 nav#nav{position:relative;display:flex;flex-direction:column;gap:4px}
 .pill{position:absolute;left:0;top:0;width:0;height:0;border-radius:14px;background:linear-gradient(180deg,var(--sky2),var(--sky));box-shadow:0 10px 30px var(--skyglow),inset 0 1px 0 rgba(255,255,255,.65);z-index:0;opacity:0}
 .nb{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:#c5d1d9;font-size:15px;min-height:46px;transition:color .25s}
-.nb:hover{color:#fff}
+@media(hover:hover){.nb:hover{color:#fff}}
 .nb.on{color:var(--skyink);font-weight:600}
 .nb svg{width:19px;height:19px}
 .nb .bdg{margin-left:auto;font-style:normal;font-size:11.5px;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;background:rgba(245,196,107,.16);color:var(--amber);padding:0 6px}
@@ -223,7 +232,7 @@ select.ed option{background:#111a20;color:var(--text)}
 .tot{display:flex;justify-content:space-between;padding:16px 18px;font-weight:500}
 .fbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 10px 4px}
 .fbar .fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.fbar .fl{font-size:12px;color:var(--mute);margin-right:2px}
+.fbar .fl{flex:none;font-size:12px;color:var(--mute);margin-right:2px}
 .fchip{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .fchip:hover{background:rgba(255,255,255,.07)}
 .fchip.on{background:var(--sky);border-color:var(--sky);color:#05243a;font-weight:600}
@@ -478,6 +487,66 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 .rq select.in,.rq input.in{min-height:40px;padding:6px 10px;font-size:14px}
 .rqg{font-size:12.5px;color:var(--mute);margin:18px 0 0;text-transform:none}
 .sheet:has(.rq){max-width:620px}
+
+/* logo mark (uses the uploaded ZW logo as a shape, coloured to match) */
+.lgm{display:block;width:74%;aspect-ratio:600/198;background:currentColor;-webkit-mask:url(/logo.png) center/contain no-repeat;mask:url(/logo.png) center/contain no-repeat}
+.brand b{font-size:17px}
+
+/* ---------- app-like phone layout ---------- */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,.nb,.fchip,.btn{touch-action:manipulation}
+@media(max-width:860px){
+  html,body{overscroll-behavior-y:none}
+  body{background:var(--bg)}
+  nav#nav,.btn,.fchip,.seg button,.nb{-webkit-user-select:none;user-select:none}
+  /* sticky frosted top bar */
+  .bar{position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(5,9,12,.72);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-bottom:1px solid transparent;transition:border-color .25s,background .25s}
+  .bar.scrolled{border-bottom-color:var(--edge);background:rgba(8,13,17,.85)}
+  .bar .mb{font-size:17px;letter-spacing:-.01em}
+  .bar .mb .logo{width:32px;height:32px;border-radius:9px}
+  .bar .plus,.bar .ava,.bar .sync{transform:scale(.9)}
+  /* docked tab bar like an iPhone app */
+  .side{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--edge);padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:rgba(8,13,17,.86);box-shadow:none}
+  .side .pill{display:none}
+  .nb{min-height:52px;padding:6px 2px 4px;font-size:10.5px;font-weight:500;color:#8b98a3;gap:4px;border-radius:12px}
+  .nb svg{width:23px;height:23px}
+  .nb.more{border-top:0;margin-top:0;width:auto;text-align:inherit}
+  .nb.more:not(.on){color:#8b98a3;font-weight:500}
+  .nb.on{color:var(--sky);font-weight:600}
+  .nb.on svg{filter:drop-shadow(0 0 10px var(--skyglow))}
+  .nb:active{transform:scale(.92);transition:transform .1s}
+  .nb .bdg{top:2px;right:calc(50% - 22px)}
+  .nb.on .bdg{background:rgba(245,196,107,.16);color:var(--amber)}
+  .view{padding:6px 16px calc(96px + env(safe-area-inset-bottom))}
+  /* page header: big title, compact actions in one swipeable row */
+  .ph{margin:4px 0 16px;gap:12px}
+  .ph h1{font-size:32px;font-weight:600;letter-spacing:-.025em}
+  .ph p{font-size:14.5px}
+  .ph .acts{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 32px);margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+  .ph .acts::-webkit-scrollbar{display:none}
+  .ph .acts .btn{flex:none;min-height:40px;padding:0 16px;font-size:14.5px}
+  .btn:active,.card:active .btn:active{transform:scale(.96)}
+  .card{border-radius:20px}
+  .ringbox{width:min(100%,260px)}
+  .wseg button{flex:none}
+  .fbar{flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:8px}
+  .fbar{padding-left:4px;padding-right:0}
+  .fbar .fg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:12px}
+  .fbar .fg::-webkit-scrollbar{display:none}
+  .fchip{flex:none}
+  /* no zoom-in when tapping a field on iPhone */
+  input,select,textarea,.ed{font-size:max(16px,1em)}
+  /* pop-ups slide up from the bottom like an app sheet */
+  .scrim{align-items:flex-end;padding:0}
+  .sheet{max-width:none!important;border-radius:24px 24px 0 0;border-bottom:0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));max-height:calc(100vh - 40px - env(safe-area-inset-top));animation:sheetup .38s cubic-bezier(.2,.8,.2,1)}
+  .sheet::before{content:'';position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.22)}
+  .sheet .x{top:12px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .ql .btn{white-space:normal;text-align:left;height:auto;min-height:48px;padding-top:10px;padding-bottom:10px}
+}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@media(display-mode:standalone){body{min-height:100dvh}}
+
 @media(prefers-reduced-motion:reduce){*,.bg i{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -542,7 +611,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 
 <div class="app">
   <aside class="side">
-    <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg></span><span><b>Debt-Free</b><small>Zach's money</small></span></div>
+    <div class="brand"><span class="logo"><i class="lgm" aria-hidden="true"></i></span><span><b>Finance Tracker</b></span></div>
     <nav id="nav" aria-label="Pages">
       <span class="pill" id="pill"></span>
       <button class="nb" data-v="overview"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></button>
@@ -562,7 +631,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 
   <div class="main">
     <header class="bar">
-      <span class="mb"><span class="logo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/></svg></span>Debt-Free</span>
+      <span class="mb"><span class="logo"><i class="lgm" aria-hidden="true"></i></span>Finance Tracker</span>
       <span class="sp"></span>
       <span class="sync" title="Sync status"><span class="dot" id="dot"></span><span id="synctxt">Connecting</span></span>
       <button class="plus" data-act="quick" aria-label="Log something" title="Log a payment or spending"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -713,7 +782,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
     <section class="view" id="v-settings" hidden>
       <div class="ph"><div><h1>Settings</h1><p>Your banks, you, your pay, the debt circle, how it looks, and your data.</p></div></div>
       <div class="setg">
-        <div class="card prof" style="--i:1"><div class="av" id="pfAv">ZW</div><b id="pfName">Zach</b><span>Debt-Free Tracker</span>
+        <div class="card prof" style="--i:1"><div class="av" id="pfAv">ZW</div><b id="pfName">Zach</b><span>Finance Tracker</span>
           <div class="kv2"><span style="color:var(--mute)">Paid off</span><b class="num" id="pfPaid" style="font-size:14px;display:inline">–</b></div>
           <div class="kv2"><span style="color:var(--mute)">Tracking since</span><b id="pfSince" style="font-size:14px;display:inline">–</b></div></div>
         <div class="card" style="--i:2">
@@ -749,7 +818,7 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
   </div>
 </div>
 
-<div class="lockv" id="lockv"><form class="lockc" id="lkf"><span class="logo" style="width:52px;height:52px;border-radius:16px;margin-bottom:16px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg></span><h3>Debt-Free</h3><p>Enter your site password to open your tracker.</p><input class="in" id="lkpw" type="password" autocomplete="current-password" placeholder="Site password"><label class="tog" style="margin-top:6px"><input type="checkbox" id="lkrem" checked>Remember on this device</label><button class="btn sky" type="submit" style="width:100%;margin-top:10px">Open</button><div id="lkmsg" style="color:var(--red2);font-size:14px;margin-top:10px;min-height:20px"></div></form></div>
+<div class="lockv" id="lockv"><form class="lockc" id="lkf"><span class="logo" style="width:56px;height:56px;border-radius:16px;margin-bottom:16px"><i class="lgm" aria-hidden="true"></i></span><h3>Finance Tracker</h3><p>Enter your site password to open your tracker.</p><input class="in" id="lkpw" type="password" autocomplete="current-password" placeholder="Site password"><label class="tog" style="margin-top:6px"><input type="checkbox" id="lkrem" checked>Remember on this device</label><button class="btn sky" type="submit" style="width:100%;margin-top:10px">Open</button><div id="lkmsg" style="color:var(--red2);font-size:14px;margin-top:10px;min-height:20px"></div></form></div>
 <div class="tip" id="tip"></div>
 <div class="scrim" id="m"><div class="sheet" id="mc"></div></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
@@ -1385,6 +1454,9 @@ function go(v,push){
   if(push&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v);}catch(e){}}
   if(changed)window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
 }
+
+/* frosted top bar gets a line once you scroll */
+addEventListener('scroll',()=>{const b=document.querySelector('.bar');if(b)b.classList.toggle('scrolled',scrollY>4);},{passive:true});
 /* drag to reorder the menu */
 const navEl=$('#nav');let drag=null,justDragged=false;
 const orderable=()=>[...navEl.querySelectorAll('.nb[data-v]')].filter(b=>b.dataset.v!=='settings');
@@ -1631,7 +1703,7 @@ function importBackup(txt){
 }
 function welcome(){
   panel('<h3>Welcome to your new tracker</h3><div class="sub">It now lives on your own site and updates from your banks by itself. Bring your numbers over from the old one first:</div>'+
-   '<ol style="margin:14px 0 0 18px;color:var(--mute);font-size:14.5px;line-height:1.7"><li>Open your old Debt-Free Tracker in Claude.</li><li>Go to <b style="color:var(--text)">Settings → Data</b> and tap <b style="color:var(--text)">Copy backup</b>.</li><li>Paste it below and tap <b style="color:var(--text)">Bring it over</b>.</li></ol>'+
+   '<ol style="margin:14px 0 0 18px;color:var(--mute);font-size:14.5px;line-height:1.7"><li>Open your old tracker in Claude.</li><li>Go to <b style="color:var(--text)">Settings → Data</b> and tap <b style="color:var(--text)">Copy backup</b>.</li><li>Paste it below and tap <b style="color:var(--text)">Bring it over</b>.</li></ol>'+
    '<textarea class="in" id="wbox" style="margin-top:14px;min-height:120px" placeholder="Paste your backup here"></textarea>'+
    '<div class="sb"><button class="btn" data-x="1">Skip</button><button class="btn sky" data-act="wimport">Bring it over</button></div>');
 }

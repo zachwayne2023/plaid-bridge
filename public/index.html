@@ -1382,10 +1382,36 @@ function cardList(T){return T.debts.filter(d=>d.card).sort((a,b)=>(a.o??0)-(b.o?
 function utilCol(u){return u==null?'var(--dim)':u<.3?'var(--sky)':u<.5?'var(--amber)':'var(--red)';}
 function renderCards(T){
   const cs=cardList(T);
-  if(!cs.find(c=>c.id===selCard))selCard=cs[0]?cs[0].id:null;
+  if(selCard&&!cs.find(c=>c.id===selCard))selCard=null;
   const c=cs.find(x=>x.id===selCard);
-  if(c){const k='debts|'+c.id+'|',u=isN(c.limit)&&c.limit>0&&isN(c.bal)?c.bal/c.limit:null,C=2*Math.PI*80;
-    $('#cdet').innerHTML='<div class="ch"><div><h3>'+esc(c.n)+'</h3><p>Tap any number to change it</p></div><button class="lnk" data-uncard="'+esc(c.id)+'">Move to loans</button></div>'+
+  if(!c&&cs.length){
+    // all cards together
+    const live=cs.filter(x=>isN(x.bal)&&x.bal>0),bal=cs.reduce((a,x)=>a+(isN(x.bal)?Math.max(0,x.bal):0),0);
+    const wl=cs.filter(x=>isN(x.limit)&&x.limit>0),lim=wl.reduce((a,x)=>a+x.limit,0),balL=wl.reduce((a,x)=>a+(isN(x.bal)?Math.max(0,x.bal):0),0);
+    const u=lim?balL/lim:null,C=2*Math.PI*80;
+    const pay=live.reduce((a,x)=>a+(isN(x.pay)?x.pay:0),0),int=live.reduce((a,x)=>a+(isN(x.int)?x.int:0),0);
+    const wr=live.filter(x=>isN(x.apr)),rb=wr.reduce((a,x)=>a+x.bal,0),rate=rb?wr.reduce((a,x)=>a+x.apr*x.bal,0)/rb:null;
+    const last=live.map(x=>T.plan.done[x.id]).filter(m=>m!=null),done=last.length===live.length&&last.length?Math.max(...last):null;
+    const miss=cs.filter(x=>!(isN(x.limit)&&x.limit>0)).map(x=>x.n),over=cs.filter(x=>isN(x.limit)&&x.limit>0&&isN(x.bal)&&x.bal>x.limit).map(x=>x.n);
+    $('#cdet').innerHTML='<div class="ch"><div><h3>All cards together</h3><p>'+plural(cs.length,'card')+'. Tap one in the list below to see just that card.</p></div></div>'+
+     '<div class="cd2"><div class="uring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16"/><circle cx="100" cy="100" r="80" fill="none" stroke="'+utilCol(u)+'" stroke-width="16" stroke-linecap="round" style="opacity:'+(u?1:0)+'" stroke-dasharray="'+(u!=null?(C*Math.min(1,u)).toFixed(1):0)+' '+C.toFixed(1)+'"/></svg><div><b class="num">'+(u!=null?(u*100).toFixed(0)+'%':'\u2014')+'</b><span>'+(u!=null?'of limits used':'Add your limits')+'</span></div></div>'+
+     '<div><div class="fgrid">'+
+      '<div><span class="lab">Total balance</span><div class="ro num" style="font-weight:600">'+money(bal)+'</div></div>'+
+      '<div><span class="lab">Total limit</span><div class="ro num">'+(lim?money(lim):'\u2014')+'</div></div>'+
+      '<div><span class="lab">Available</span><div class="ro num">'+(lim?money(Math.max(0,lim-balL)):'\u2014')+'</div></div>'+
+      '<div><span class="lab">Average interest rate</span><div class="ro num">'+(rate!=null?rate.toFixed(2)+'%':'\u2014')+'</div></div>'+
+      '<div><span class="lab">Monthly payments</span><div class="ro num">'+money(pay)+'</div></div>'+
+      '<div><span class="lab">Interest each month</span><div class="ro num">'+money(int)+'</div></div>'+
+     '</div>'+
+     '<div class="callout'+(u!=null&&u>=.3||over.length||miss.length?' warn':'')+'"><svg class="i"><use href="#i-info"/></svg><span>'+
+       (done!=null?'Following your plan, all your cards are paid off by <b>'+esc(ymLabel(ymAdd(NOW,done)))+'</b>. ':'')+
+       (u!=null?(u<.3?'You\u2019re using under 30% of your limits, which is good for your credit score. ':'You\u2019re using <b>'+(u*100).toFixed(0)+'%</b> of your total limit. Getting under 30% (<b>'+money(lim*.3,false)+'</b>) helps your credit score. '):'')+
+       (over.length?esc(over.join(' and '))+(over.length===1?' is':' are')+' over the limit. ':'')+
+       (miss.length?'Add the credit limit for '+esc(miss.join(' and '))+' (tap it in the list below) so this counts every card.':'')+'</span></div>'+
+     '<div class="acts" style="margin-top:14px"><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>Log a payment</button></div></div></div>';
+  }
+  else if(c){const k='debts|'+c.id+'|',u=isN(c.limit)&&c.limit>0&&isN(c.bal)?c.bal/c.limit:null,C=2*Math.PI*80;
+    $('#cdet').innerHTML='<div class="ch"><div><h3>'+esc(c.n)+'</h3><p>Tap any number to change it \u00b7 <button class="lnk" data-card="">\u2190 All cards together</button></p></div><button class="lnk" data-uncard="'+esc(c.id)+'">Move to loans</button></div>'+
      '<div class="cd2"><div class="uring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16"/><circle cx="100" cy="100" r="80" fill="none" stroke="'+utilCol(u)+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(u!=null?(C*Math.min(1,u)).toFixed(1):0)+' '+C.toFixed(1)+'"/></svg><div><b class="num">'+(u!=null?(u*100).toFixed(0)+'%':'—')+'</b><span>'+(u!=null?'of limit used':'Add your limit')+'</span></div></div>'+
      '<div><div class="fgrid">'+
       '<div><span class="lab">Balance</span><div class="dol"><input class="ed num'+(isN(c.bal)?'':' need')+'" data-f="'+k+'bal" value="'+esc(plain(c.bal))+'" inputmode="decimal" placeholder="Add balance" style="padding-left:22px;font-weight:600"></div></div>'+
@@ -1398,7 +1424,7 @@ function renderCards(T){
      '<div class="callout'+(u!=null&&u>=.3?' warn':'')+'"><svg class="i"><use href="#i-info"/></svg><span>'+(u==null?'Add the credit limit (it’s on your statement or in the card’s app) to see how much of it you’re using. Using under 30% helps your credit score.':u<.3?'You’re using under 30% of this limit, which is good for your credit score.':'You’re using <b>'+(u*100).toFixed(0)+'%</b> of this limit. Getting under 30% (<b>'+money(c.limit*.3,false)+'</b>) helps your credit score. That’s <b>'+money(c.bal-c.limit*.3,false)+'</b> to go.')+'</span></div>'+
      '<div class="acts" style="margin-top:14px"><button class="btn sky" data-logfor="'+esc(c.id)+'"><svg class="i"><use href="#i-up"/></svg>Log a payment</button>'+(c.payoff?'<span style="align-self:center;font-size:14px;color:var(--mute)">Paid off '+esc(c.payoff)+' at this payment</span>':'')+'</div></div></div>';}
   else $('#cdet').innerHTML='<div class="empty">No cards yet. Tap “Add card”, or add one of your debts as a card.</div>';
-  $('#clist').innerHTML=cs.length?cs.map((c,i)=>{const u=isN(c.limit)&&c.limit>0&&isN(c.bal)?c.bal/c.limit:null;
+  $('#clist').innerHTML=cs.length?'<div class="urow'+(selCard?'':' on')+'" data-card="" role="button" tabindex="0">'+icon('card','var(--sky)')+'<div><div class="n">All cards together</div><div class="s">'+plural(cs.length,'card')+'</div></div><div></div><span></span></div>'+cs.map((c,i)=>{const u=isN(c.limit)&&c.limit>0&&isN(c.bal)?c.bal/c.limit:null;
     return '<div class="urow'+(c.id===selCard?' on':'')+'" data-card="'+esc(c.id)+'" role="button" tabindex="0">'+icon('card',DCOL[T_idx(c)%DCOL.length])+'<div><div class="n">'+esc(c.n)+'</div><div class="s">•••• '+esc(c.last4||'––––')+'</div></div><div class="ubar"><i style="width:'+(u!=null?Math.min(100,u*100):0)+'%;background:'+utilCol(u)+'"></i></div><span class="num" style="font-weight:600;text-align:right">'+money(c.bal,false)+'<span style="display:block;font-size:12.5px;color:var(--mute);font-weight:400">'+(isN(c.limit)?'of '+money(c.limit,false):'limit missing')+'</span></span></div>';}).join(''):'<div class="empty">No cards yet.</div>';
   const bal=cs.reduce((a,c)=>a+(isN(c.bal)?c.bal:0),0),wl=cs.filter(c=>isN(c.limit)&&c.limit>0),lim=wl.reduce((a,c)=>a+c.limit,0),balL=wl.reduce((a,c)=>a+(isN(c.bal)?c.bal:0),0);
   $('#cBal').textContent=money(bal);$('#cBalH').textContent=plural(cs.length,'card');
@@ -1857,7 +1883,7 @@ document.addEventListener('click',e=>{
   if(el=t.closest('[data-ignx]')){const P=S.settings.plan||{},id=el.dataset.ignx;put('settings','plan',{...P,ignore:[...new Set([...(P.ignore||[]),id])].slice(-200)});toast('Won’t count that as extra income',()=>put('settings','plan',P));return;}
   if(el=t.closest('[data-loan]')){selLoan=el.dataset.loan||null;render();setTimeout(()=>{const c=$('#ldet');if(c)c.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});},60);return;}
   if(el=t.closest('[data-ascard]')){const id=el.dataset.ascard,prev=S.debts[id];put('debts',id,{...prev,card:true});selCard=id;toast(prev.n+' moved to credit cards',()=>put('debts',id,prev));return;}
-  if(el=t.closest('[data-card]')){selCard=el.dataset.card;render();if(view!=='debts')go('debts',true);setTimeout(()=>{const c=$('#cdet');if(c)c.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});},60);return;}
+  if(el=t.closest('[data-card]')){selCard=el.dataset.card||null;render();if(view!=='debts')go('debts',true);setTimeout(()=>{const c=$('#cdet');if(c)c.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});},60);return;}
   if(el=t.closest('[data-uncard]')){const id=el.dataset.uncard,prev=S.debts[id];put('debts',id,{...prev,card:false});toast(prev.n+' moved to loans',()=>put('debts',id,prev));return;}
   if(el=t.closest('[data-spendfor]')){logSpend(el.dataset.spendfor);return;}
   if(el=t.closest('[data-sp]')){logSpend(null,el.dataset.sp);return;}

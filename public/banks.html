@@ -95,7 +95,8 @@ async function openLink(receivedRedirectUri){
     if(!token){token=(await api('/api/link-token',{method:'POST',body:'{}'})).link_token;localStorage.setItem('lt',token);}
     const cfg={token,
       onSuccess:async(public_token,meta)=>{m.textContent='Saving '+(meta.institution?meta.institution.name:'bank')+'…';
-        try{await api('/api/exchange',{method:'POST',body:JSON.stringify({public_token,institution:meta.institution})});m.innerHTML='';m.textContent='Connected '+(meta.institution?meta.institution.name:'')+'. Open your tracker and it will pull this bank in.';localStorage.removeItem('lt');load();}
+        try{await api('/api/exchange',{method:'POST',body:JSON.stringify({public_token,institution:meta.institution})});m.textContent='Connected '+(meta.institution?meta.institution.name:'')+'. Pulling it into your tracker\u2026';localStorage.removeItem('lt');load();
+          try{const s=await api('/api/refresh',{method:'POST',body:JSON.stringify({force:true})});m.textContent='Connected '+(meta.institution?meta.institution.name:'')+' and updated your tracker.';}catch(x){m.textContent='Connected. Open your tracker and tap Settings \u2192 Banks \u2192 Update now.';}}
         catch(e){m.className='msg err';m.textContent=e.message;}},
       onExit:(err)=>{m.className=err?'msg err':'msg';m.textContent=err?(err.display_message||err.error_message||'Plaid closed with an error.'):'';}};
     if(receivedRedirectUri)cfg.receivedRedirectUri=receivedRedirectUri;

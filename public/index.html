@@ -1460,11 +1460,11 @@ async function boot(){
   setSync('','Loading…');
   try{
     await loadState();setTimeout(()=>{loaded=true;},50);setSync('live',syncLabel());
-    if(!Object.keys(S.debts).length&&!Object.keys(S.bills).length){welcome();return;}
-    const l=cfg().lastSync;if(!l||Date.now()-Date.parse(l)>20*60e3)refreshBanks(false);
+    if(!Object.keys(S.debts).length&&!Object.keys(S.bills).length)welcome();
+    refreshBanks(false);
   }catch(e){if(e.status!==401){setSync('warn','Offline');showBanner('Can’t reach your site right now. Check your connection and reload.');}}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&KEY&&!pend.length&&loaded){loadState().then(()=>setSync('live',syncLabel())).catch(()=>{});const l=cfg().lastSync;if(!l||Date.now()-Date.parse(l)>20*60e3)refreshBanks(false);}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&KEY&&!pend.length&&loaded)refreshBanks(false);});
 setInterval(()=>{if(KEY&&loaded&&!refreshing&&!pend.length)setSync('live',syncLabel());},60000);
 render();go(location.hash.slice(1)||'overview');boot();
 }

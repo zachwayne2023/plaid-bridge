@@ -496,8 +496,11 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button,.nb,.fchip,.btn{touch-action:manipulation}
 @media(max-width:860px){
-  html,body{overscroll-behavior-y:none}
+  /* app shell: the page itself never moves; only the content area scrolls, so the tab bar stays put */
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{background:var(--bg)}
+  .app{height:100%;min-height:0}
+  .main{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
   nav#nav,.btn,.fchip,.seg button,.nb{-webkit-user-select:none;user-select:none}
   /* sticky frosted top bar */
   .bar{position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(5,9,12,.72);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-bottom:1px solid transparent;transition:border-color .25s,background .25s}
@@ -1452,11 +1455,12 @@ function go(v,push){
   if(!RM){cur.classList.add('enter');clearTimeout(go.t);go.t=setTimeout(()=>cur.classList.remove('enter'),1200);}
   placePill(changed);placeSeg();placeSeg2();
   if(push&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v);}catch(e){}}
-  if(changed)window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+  if(changed)scroller().scrollTo({top:0,behavior:RM?'auto':'smooth'});
 }
 
 /* frosted top bar gets a line once you scroll */
-addEventListener('scroll',()=>{const b=document.querySelector('.bar');if(b)b.classList.toggle('scrolled',scrollY>4);},{passive:true});
+const scroller=()=>matchMedia('(max-width:860px)').matches?document.querySelector('.main'):(document.scrollingElement||document.documentElement);
+document.addEventListener('scroll',()=>{const b=document.querySelector('.bar');if(b)b.classList.toggle('scrolled',scroller().scrollTop>4);},{passive:true,capture:true});
 /* drag to reorder the menu */
 const navEl=$('#nav');let drag=null,justDragged=false;
 const orderable=()=>[...navEl.querySelectorAll('.nb[data-v]')].filter(b=>b.dataset.v!=='settings');

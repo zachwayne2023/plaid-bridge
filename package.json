@@ -6,6 +6,6 @@
   "engines": { "node": ">=18" },
   "dependencies": {
     "@upstash/redis": "^1.41.1",
-    "plaid": "^52.0.0"
+    "plaid": "50.0.0"
   }
 }

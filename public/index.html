@@ -381,7 +381,7 @@ select.in option{background:#111a20}
 .bud .ft b{color:var(--text);font-weight:500}
 .bud .btn{margin-top:14px;align-self:flex-start}
 /* goals */
-.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.ggrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media(max-width:420px){.ggrid{grid-template-columns:minmax(0,1fr)}}
 .goal{display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px}
 .view.enter .goal{animation:rise .55s cubic-bezier(.2,.75,.2,1) both}
@@ -390,7 +390,18 @@ select.in option{background:#111a20}
 .tube i::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:7px;border-radius:4px;background:rgba(255,255,255,.35)}
 .tube .ti{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.3);display:grid;place-items:center;color:#fff;backdrop-filter:blur(6px)}
 .goal .gh{display:flex;align-items:center;gap:8px;margin:-4px -6px 0 -8px}
-.goal .gh .ed{font-size:17px;font-weight:600;padding:4px 8px}
+.goal .gh .ed{font-size:17px;font-weight:600;padding:4px 8px;flex:1;min-width:0;width:100%}
+.goal .gst{margin-top:6px;display:flex}
+@media(min-width:861px){.goal{grid-template-columns:76px minmax(0,1fr)}.goal .two2{max-width:520px}.goal .stepper{max-width:520px}}
+@media(max-width:860px){
+  .goal{grid-template-columns:minmax(0,1fr);gap:14px}
+  .goal .tube{width:100%;min-height:0;height:46px;border-radius:23px}
+  .goal .tube i{top:0;right:auto;height:100%!important;width:max(var(--f),0%);transition:width 1.1s cubic-bezier(.2,.75,.2,1);box-shadow:10px 0 30px var(--skyglow)}
+  .goal .tube i::before{left:10px;right:10px;top:9px;bottom:auto;width:auto;height:6px}
+  .goal .tube .ti{left:auto;right:5px;bottom:5px;transform:none;width:36px;height:36px}
+  .goal .gh{margin-left:-8px}
+  .goal .stepper .w{white-space:nowrap}
+}
 .goal .gs{font-size:32px;font-weight:600;letter-spacing:-.02em;margin-top:6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .goal .gs small{font-size:14px;color:var(--mute);font-weight:400}
 .goal .gm{font-size:13.5px;color:var(--mute);margin-top:2px}
@@ -1253,8 +1264,8 @@ function renderGoals(T){
   $('#gFree').textContent=T.plan.ok&&T.live.length?ymShort(ymAdd(NOW,T.plan.months))+' '+ymAdd(NOW,T.plan.months).slice(0,4):T.live.length?'Not yet':'Done';
   const frac=T.start>0?Math.max(0,Math.min(1,1-T.debt/T.start)):0;
   $('#gFreeH').textContent=(frac*100).toFixed(0)+'% of the way there';
-  const debtCard='<div class="card goal" style="animation-delay:0ms"><div class="tube"><i style="height:'+(frac*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-flag"/></svg></span></div><div style="display:flex;flex-direction:column">'+
-   '<div class="gh" style="margin-left:0"><b style="font-size:17px;font-weight:600;flex:1">Debt-free</b><span class="st red">Main goal</span></div>'+
+  const debtCard='<div class="card goal" style="animation-delay:0ms"><div class="tube" style="--f:'+(frac*100)+'%"><i style="height:'+(frac*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-flag"/></svg></span></div><div style="display:flex;flex-direction:column">'+
+   '<div class="gh" style="margin-left:0"><b style="font-size:17px;font-weight:600;flex:1">Debt-free</b></div><div class="gst"><span class="st red">Main goal</span></div>'+
    '<div class="gs num">'+money(Math.max(0,T.start-T.debt),false)+'<small>of '+money(T.start,false)+' paid off</small></div>'+
    '<div class="gm">'+(frac*100).toFixed(0)+'%'+(T.plan.ok&&T.live.length?' · done by '+esc(ymLabel(ymAdd(NOW,T.plan.months))):'')+'</div>'+
    '<div class="stepper"><div><div class="l">Extra toward debt</div><div class="w">every month</div></div><div class="ctl"><button class="sbtn" data-ex="-50" aria-label="Less extra">−</button><b class="num">'+money(T.extra,false)+'</b><button class="sbtn p" data-ex="50" aria-label="More extra">+</button></div></div>'+
@@ -1267,8 +1278,8 @@ function renderGoals(T){
     else{const need=mu&&mu>0?rem/mu:null,mo=m>0?Math.ceil(rem/m):null;
       txt=(mo?'At <b>'+money(m,false)+'</b> a month you’ll have '+money(t,false)+' by <b>'+esc(ymLabel(ymAdd(NOW,mo)))+'</b>.':'Tap <b>+</b> to set how much you’ll add each month.')+(need?' To hit it by '+esc(ymLabel(g.by))+', save <b>'+money(need,false)+'</b> a month.':'');
       st=mo&&mu?(mo<=mu?'<span class="st ok">On track</span>':'<span class="st warn">Behind</span>'):mo?'<span class="st ok">Saving</span>':'<span class="st warn">Not started</span>';}
-    return '<div class="card goal" style="animation-delay:'+((i+1)*55)+'ms"><div class="tube"><i style="height:'+(f*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-'+esc(g.icon||GICO[i%GICO.length])+'"/></svg></span></div><div style="display:flex;flex-direction:column;min-width:0">'+
-     '<div class="gh"><input class="ed" data-f="'+k+'n" value="'+esc(g.n)+'" maxlength="30" aria-label="Goal name">'+st+'<button class="del" data-delgoal="'+esc(g.id)+'" aria-label="Delete goal" title="Delete">×</button></div>'+
+    return '<div class="card goal" style="animation-delay:'+((i+1)*55)+'ms"><div class="tube" style="--f:'+(f*100)+'%"><i style="height:'+(f*100)+'%"></i><span class="ti"><svg class="i"><use href="#i-'+esc(g.icon||GICO[i%GICO.length])+'"/></svg></span></div><div style="display:flex;flex-direction:column;min-width:0">'+
+     '<div class="gh"><input class="ed" data-f="'+k+'n" value="'+esc(g.n)+'" maxlength="30" aria-label="Goal name"><button class="del" data-delgoal="'+esc(g.id)+'" aria-label="Delete goal" title="Delete">×</button></div><div class="gst">'+st+'</div>'+
      '<div class="gs num">'+money(s,false)+'<small>'+(has?'of '+money(t,false):'saved')+'</small></div>'+
      '<div class="two2"><div><span class="lab">Target</span><div class="dol"><input class="ed num'+(has?'':' need')+'" data-f="'+k+'target" value="'+esc(plain(t))+'" inputmode="decimal" placeholder="Add target" style="padding-left:22px"></div></div>'+
      '<div><span class="lab">By (optional)</span><input class="ed" type="month" data-f="'+k+'by" value="'+esc(g.by||'')+'" aria-label="Target month"></div></div>'+

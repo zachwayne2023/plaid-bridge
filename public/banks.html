@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bank connections · Debt-Free</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05090c;--glass:rgba(18,26,32,.6);--edge:rgba(255,255,255,.1);--text:#eef4f8;--mute:#93a3ae;--sky:#7cc8f8;--sky2:#a9dcff;--ink:#05243a;--red:#ff7b80;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(120% 90% at 50% 0%,#0f2a3a,#05090c 60%);color:var(--text);font:16px/1.5 Outfit,system-ui,sans-serif;display:flex;justify-content:center;padding:40px 18px}
+.wrap{width:100%;max-width:560px}
+h1{font-size:32px;font-weight:500;letter-spacing:-.02em}
+p.sub{color:var(--mute);margin-top:6px}
+.card{margin-top:22px;background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:22px;backdrop-filter:blur(20px)}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--text);padding:10px 14px;font-size:16px}
+input:focus{outline:0;border-color:var(--sky)}
+button{font:inherit;cursor:pointer;border:0;min-height:48px;border-radius:12px;padding:0 20px;font-weight:600}
+.pri{background:linear-gradient(180deg,var(--sky2),var(--sky));color:var(--ink);box-shadow:0 8px 24px rgba(124,200,248,.3)}
+.ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--edge);font-weight:500}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.bank{padding:14px 0;border-bottom:1px solid var(--edge)}
+.bank:last-child{border-bottom:0}
+.bank b{font-weight:600}
+.bank small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;margin-left:8px;background:rgba(124,200,248,.14);color:var(--sky)}
+.pill.bad{background:rgba(255,123,128,.14);color:var(--red)}
+.msg{margin-top:14px;font-size:14.5px;color:var(--mute)}
+.msg.err{color:var(--red)}
+.note{font-size:13.5px;color:var(--mute);margin-top:14px;line-height:1.55}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" style="color:var(--sky);text-decoration:none;font-size:15px">← Back to your tracker</a>
+  <h1 style="margin-top:10px">Bank connections</h1>
+  <p class="sub">Private page for your Debt-Free Tracker. Connect each bank once; your tracker pulls balances and transactions from them automatically. Read-only: nothing here can move money.</p>
+
+  <div class="card" id="login">
+    <form id="lf">
+      <label for="pw">Site password</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="The BRIDGE_KEY you set in Vercel">
+      <div class="row"><button class="pri" type="submit">Unlock</button></div>
+      <div class="msg" id="lmsg"></div>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><b style="font-size:18px;font-weight:600">Connected banks</b><div class="msg" style="margin-top:2px" id="count"></div></div>
+        <button class="pri" id="connect">+ Connect a bank</button>
+      </div>
+      <div id="banks" style="margin-top:8px"></div>
+      <div class="msg" id="amsg"></div>
+      <div class="note">Plaid's free plan allows <b>10 bank connections in total</b>, and removing one doesn't give the slot back. Connect each bank only once. One bank sign-in covers every account at that bank (for example, a Discover card and Discover student loan).</div>
+    </div>
+    <div class="row"><button class="ghost" id="lock">Lock</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+let KEY='';try{KEY=localStorage.getItem('df-key')||sessionStorage.getItem('bk')||'';}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-bridge-key':KEY,...(opts.headers||{})}});
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw Object.assign(new Error((j.error||('Error '+r.status))+(j.hints&&j.hints.length?' \u2014 '+j.hints.join(' '):'')),{status:r.status});
+  return j;
+}
+async function load(){
+  try{
+    const j=await api('/api/items');
+    $('#login').hidden=true;$('#app').hidden=false;sessionStorage.setItem('bk',KEY);
+    $('#count').textContent=j.items.length+' of 10 connection slots used';
+    $('#banks').innerHTML=j.items.length?j.items.map(it=>'<div class="bank"><b>'+esc(it.institution)+'</b><span class="pill'+(it.status==='ok'?'':' bad')+'">'+esc(it.status==='ok'?'Connected':it.status)+'</span><small>'+(it.accounts.length?it.accounts.map(a=>esc(a.name)+(a.mask?' ••'+esc(a.mask):'')).join(' · '):'')+'</small></div>').join(''):'<div class="msg">No banks connected yet.</div>';
+  }catch(e){
+    if(e.status===401){$('#login').hidden=false;$('#app').hidden=true;sessionStorage.removeItem('bk');$('#lmsg').className='msg err';$('#lmsg').textContent=KEY?'That password didn’t work.':'';}
+    else{$('#login').hidden=true;$('#app').hidden=false;$('#amsg').className='msg err';$('#amsg').textContent=e.message;}
+  }
+}
+$('#lf').onsubmit=e=>{e.preventDefault();KEY=$('#pw').value.trim();$('#pw').value='';load();};
+$('#lock').onclick=()=>{KEY='';sessionStorage.removeItem('bk');location.reload();};
+
+async function openLink(receivedRedirectUri){
+  const m=$('#amsg');m.className='msg';m.textContent='Opening Plaid…';
+  try{
+    let token=receivedRedirectUri?localStorage.getItem('lt'):null;
+    if(!token){token=(await api('/api/link-token',{method:'POST',body:'{}'})).link_token;localStorage.setItem('lt',token);}
+    const cfg={token,
+      onSuccess:async(public_token,meta)=>{m.textContent='Saving '+(meta.institution?meta.institution.name:'bank')+'…';
+        try{await api('/api/exchange',{method:'POST',body:JSON.stringify({public_token,institution:meta.institution})});m.innerHTML='';m.textContent='Connected '+(meta.institution?meta.institution.name:'')+'. Open your tracker and it will pull this bank in.';localStorage.removeItem('lt');load();}
+        catch(e){m.className='msg err';m.textContent=e.message;}},
+      onExit:(err)=>{m.className=err?'msg err':'msg';m.textContent=err?(err.display_message||err.error_message||'Plaid closed with an error.'):'';}};
+    if(receivedRedirectUri)cfg.receivedRedirectUri=receivedRedirectUri;
+    Plaid.create(cfg).open();
+  }catch(e){m.className='msg err';m.textContent=e.message;}
+}
+$('#connect').onclick=()=>openLink();
+if(KEY)load();
+if(/oauth_state_id=/.test(location.search)&&KEY)openLink(location.href);
+}
+</script>
+</body>
+</html>

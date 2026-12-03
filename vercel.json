@@ -1,4 +1,8 @@
 {
+  "cleanUrls": true,
+  "crons": [
+    { "path": "/api/cron", "schedule": "0 11 * * *" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

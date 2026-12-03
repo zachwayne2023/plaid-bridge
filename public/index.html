@@ -499,6 +499,38 @@ textarea.in{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:
 .rqg{font-size:12.5px;color:var(--mute);margin:18px 0 0;text-transform:none}
 .sheet:has(.rq){max-width:620px}
 
+/* debt-free plan page */
+.pgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.pgrid .full{grid-column:1/-1}
+@media(max-width:1000px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.plh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+.plh .k{font-size:13.5px;color:var(--mute)}
+.plh .big{font-size:clamp(34px,5vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--sky)}
+.plh .s{font-size:15px;color:var(--mute);margin-top:6px;max-width:60ch}.plh .s b{color:var(--text);font-weight:500}
+.plh .cmp{text-align:right;font-size:13.5px;color:var(--mute)}.plh .cmp b{display:block;font-size:20px;color:var(--text);font-weight:600}
+@media(max-width:700px){.plh{grid-template-columns:minmax(0,1fr)}.plh .cmp{text-align:left}}
+#v-plan .chart{margin-top:22px}
+.todo{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.todo:last-child{border-bottom:0}
+.todo .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge2);display:grid;place-items:center;margin-top:1px;transition:background .2s,border-color .2s}
+.todo .ck svg{width:14px;height:14px;opacity:0;color:var(--skyink)}
+.todo.done .ck{background:var(--sky);border-color:var(--sky)}.todo.done .ck svg{opacity:1}
+.todo.done .tt{text-decoration:line-through;color:var(--mute)}
+.todo .tt{font-weight:500}.todo .nt{font-size:13.5px;color:var(--mute);margin-top:2px;line-height:1.45}
+.todo .am{font-weight:600;text-align:right;white-space:nowrap}.todo .am small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.todo.warn .ck{border-color:rgba(245,196,107,.6)}.todo.extra .tt{color:var(--sky)}.todo.done.extra .tt{color:var(--mute)}
+.tprog{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin:4px 0 6px}.tprog i{display:block;height:100%;background:var(--sky);border-radius:3px;transition:width .5s}
+.pord{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.pord:last-child{border-bottom:0}
+.pord .no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);color:var(--mute)}
+.pord.on .no{background:var(--red);color:#fff}
+.pord .n{font-weight:500}.pord .s{font-size:13px;color:var(--mute)}.pord .r{text-align:right;font-weight:600}.pord .r small{display:block;font-size:12.5px;color:var(--mute);font-weight:400}
+.mrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;border-bottom:1px solid rgba(255,255,255,.05)}
+.mrow span{color:var(--mute)}.mrow b{font-weight:600}
+.mrow.tot{border-bottom:0;font-size:16px}.mrow.tot span{color:var(--text)}
+.urow{cursor:pointer;border-radius:12px}.urow.on{background:rgba(124,200,248,.08)}
+.irow2{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14.5px}
+.irow2 .s{font-size:12.5px;color:var(--mute)}
 /* logo mark (uses the uploaded ZW logo as a shape, coloured to match) */
 .lgm{display:block;width:74%;aspect-ratio:600/198;background:currentColor;-webkit-mask:url(/logo.png) center/contain no-repeat;mask:url(/logo.png) center/contain no-repeat}
 .brand b{font-size:17px}
@@ -629,7 +661,7 @@ button,.nb,.fchip,.btn{touch-action:manipulation}
     <nav id="nav" aria-label="Pages">
       <span class="pill" id="pill"></span>
       <button class="nb" data-v="overview"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></button>
-      <button class="nb xm" data-v="cards"><svg class="i"><use href="#i-card"/></svg><span>Cards</span></button>
+      <button class="nb" data-v="plan"><svg class="i"><use href="#i-flag"/></svg><span>Plan</span></button>
       <button class="nb xm" data-v="expenses"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Expenses</span><em class="bdg" id="bdgEx" hidden></em></button>
       <button class="nb" data-v="budgets"><svg class="i"><use href="#i-pie"/></svg><span>Budgets</span><em class="bdg" id="bdgBu" hidden></em></button>
       <button class="nb" data-v="debts"><svg class="i"><use href="#i-loan"/></svg><span>Debts</span><em class="bdg" id="bdgDe" hidden></em></button>
@@ -677,25 +709,6 @@ button,.nb,.fchip,.btn{touch-action:manipulation}
           <div class="card tile t-warm" style="--i:5"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Interest</div><div class="v num red" id="tInt">–</div><div class="h" id="tIntH">every month</div></div>
         </div>
 
-        <div class="card full" style="--i:6">
-          <div class="ch"><div><h3>Debt-free plan</h3><p>Assumes you keep paying the same total each month. When a debt is gone, its payment rolls into the next one.</p></div></div>
-          <div class="plan">
-            <div>
-              <div style="font-size:13.5px;color:var(--mute)">Debt-free by</div>
-              <div class="big" id="pDate">–</div>
-              <div style="font-size:14px;color:var(--mute);margin-top:4px" id="pSub">&nbsp;</div>
-              <div class="stepper"><div><div class="l">Extra toward debt</div><div class="w">every month</div></div>
-                <div class="ctl"><button class="sbtn" data-ex="-50" aria-label="Less extra">−</button><b class="num" id="pExtra">$0</b><button class="sbtn p" data-ex="50" aria-label="More extra">+</button></div></div>
-              <div class="gain" id="pGain"></div>
-            </div>
-            <div class="chart">
-              <div class="top"><div class="leg"><span><i class="ld" style="background:rgba(255,255,255,.25)"></i>Current pace</span><span><i class="ld" style="background:var(--sky)"></i>With extra</span></div>
-                <div class="seg" id="seg"><span class="sp2"></span><button data-h="12" class="on">1 year</button><button data-h="36">3 years</button><button data-h="0">All</button></div></div>
-              <div class="bars2"><div class="yax" id="yax"></div><div class="cols" id="cols"></div></div>
-            </div>
-          </div>
-        </div>
-
         <div class="card" style="--i:7">
           <div class="ch"><div><h3>Your debts</h3><p id="dbSub">&nbsp;</p></div><button class="lnk" data-go="debts">Details</button></div>
           <div class="stack" id="dbStack"></div><div id="dbRows"></div><div id="dbCall"></div>
@@ -709,6 +722,25 @@ button,.nb,.fchip,.btn{touch-action:manipulation}
           <div class="ch"><div><h3>Where your money goes</h3><p id="catSub">&nbsp;</p></div><button class="lnk" data-go="expenses">Edit</button></div>
           <div class="stack" id="catStack"></div><div id="catRows" class="twocol"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section class="view" id="v-plan" hidden>
+      <div class="ph"><div><div class="dt" id="plWeek">&nbsp;</div><h1>Debt-free plan</h1><p id="plSub">&nbsp;</p></div>
+        <div class="acts"><button class="btn" data-act="replan">Refresh this week’s plan</button><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>Log a payment</button></div></div>
+      <div class="pgrid">
+        <div class="card full t-sky" style="--i:1"><div id="plHero"></div>
+          <div class="chart">
+              <div class="top"><div class="leg"><span><i class="ld" style="background:rgba(255,255,255,.25)"></i>No extra</span><span><i class="ld" style="background:var(--sky)"></i>Following this plan</span></div>
+                <div class="seg" id="seg"><span class="sp2"></span><button data-h="12" class="on">1 year</button><button data-h="36">3 years</button><button data-h="0">All</button></div></div>
+              <div class="bars2"><div class="yax" id="yax"></div><div class="cols" id="cols"></div></div>
+            
+        </div></div>
+        <div class="card" style="--i:2" id="plTodo"></div>
+        <div class="card" style="--i:3" id="plOrder"></div>
+        <div class="card" style="--i:4" id="plMoney"></div>
+        <div class="card" style="--i:5" id="plIncome"></div>
       </div>
     </section>
 
@@ -737,6 +769,17 @@ button,.nb,.fchip,.btn{touch-action:manipulation}
         <div class="card tile t-sky" style="--i:4"><div class="l"><svg class="i"><use href="#i-flag"/></svg>Debt-free by</div><div class="v num sky" id="dFree">–</div><div class="h" id="dFreeH">&nbsp;</div></div>
       </div>
       <div class="dg mt16" id="dlist"></div>
+      <div class="ph" style="margin:30px 0 14px"><div><h2 style="font-size:24px;font-weight:500">Credit cards</h2><p>How much of each card’s limit you’re using. Tap a card in the list to see its details.</p></div><div class="acts"><button class="btn" data-act="addcard">+ Add card</button></div></div>
+      <div class="ov">
+        <div class="card full" style="--i:2" id="cdet"></div>
+        <div class="card" style="--i:3"><div class="ch"><div><h3>All cards</h3><p>How much of each limit you're using</p></div></div><div id="clist"></div></div>
+        <div class="tiles">
+          <div class="card tile t-red" style="--i:4"><div class="l"><svg class="i"><use href="#i-card"/></svg>On cards</div><div class="v num red" id="cBal">–</div><div class="h" id="cBalH">&nbsp;</div></div>
+          <div class="card tile t-cool" style="--i:5"><div class="l"><svg class="i"><use href="#i-shield"/></svg>Total limit</div><div class="v num" id="cLim">–</div><div class="h" id="cLimH">&nbsp;</div></div>
+          <div class="card tile t-sky" style="--i:6"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Using</div><div class="v num" id="cUse">–</div><div class="h" id="cUseH">of your total limit</div></div>
+          <div class="card tile t-warm" style="--i:7"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Card interest</div><div class="v num" id="cInt">–</div><div class="h">every month</div></div>
+        </div>
+      </div>
     </section>
 
     <!-- PAYMENTS -->
@@ -749,22 +792,6 @@ button,.nb,.fchip,.btn{touch-action:manipulation}
         <div class="card tile t-red" style="--i:4"><div class="l"><svg class="i"><use href="#i-person"/></svg>Car - Dad</div><div class="v num" id="yDad">–</div><div class="h" id="yDadH">&nbsp;</div></div>
       </div>
       <div class="card mt16" style="--i:5;padding:8px" id="plist"></div>
-    </section>
-
-    <!-- CARDS -->
-    <section class="view" id="v-cards" hidden>
-      <div class="ph"><div><h1>Cards</h1><p id="cSub">Your credit cards. Tap a card to see and edit its details.</p></div><div class="acts"><button class="btn" data-act="addcard">+ Add card</button><button class="btn sky" data-act="logpay"><svg class="i"><use href="#i-up"/></svg>Log a payment</button></div></div>
-      <div class="cardrow" id="crow"></div>
-      <div class="ov">
-        <div class="card full" style="--i:2" id="cdet"></div>
-        <div class="card" style="--i:3"><div class="ch"><div><h3>All cards</h3><p>How much of each limit you're using</p></div></div><div id="clist"></div></div>
-        <div class="tiles">
-          <div class="card tile t-red" style="--i:4"><div class="l"><svg class="i"><use href="#i-card"/></svg>On cards</div><div class="v num red" id="cBal">–</div><div class="h" id="cBalH">&nbsp;</div></div>
-          <div class="card tile t-cool" style="--i:5"><div class="l"><svg class="i"><use href="#i-shield"/></svg>Total limit</div><div class="v num" id="cLim">–</div><div class="h" id="cLimH">&nbsp;</div></div>
-          <div class="card tile t-sky" style="--i:6"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Using</div><div class="v num" id="cUse">–</div><div class="h" id="cUseH">of your total limit</div></div>
-          <div class="card tile t-warm" style="--i:7"><div class="l"><svg class="i"><use href="#i-pct"/></svg>Card interest</div><div class="v num" id="cInt">–</div><div class="h">every month</div></div>
-        </div>
-      </div>
     </section>
 
     <!-- BUDGETS -->
@@ -845,8 +872,8 @@ const CCOL={'Housing':'#a5b4fc','Car':'#fcd27a','Debt Payments':'#f0565c','Subsc
 const CICO={'Housing':'home','Car':'car','Debt Payments':'card','Subscriptions':'repeat','Utilities':'bolt','Everyday':'bag','Savings':'piggy','Other':'dot'};
 const DCOL=['#f0565c','#fcd27a','#a5b4fc','#7cc8f8','#fdae7b','#9be3c9','#c4e88f','#b8c4cc'];
 const COLS=['settings','bills','debts','pays','spend','goals','assets'];
-const VIEWS=['overview','cards','expenses','budgets','debts','payments','goals','settings'];
-const MOREV=['cards','expenses','payments','settings'];
+const VIEWS=['overview','plan','expenses','budgets','debts','payments','goals','settings'];
+const MOREV=['expenses','payments','settings'];
 const ACC={sky:['#7cc8f8','#a9dcff','#05243a','rgba(124,200,248,.35)'],mint:['#6fe3b4','#a6f0d2','#04301f','rgba(111,227,180,.32)'],lavender:['#a5b4fc','#c9d1ff','#151a3d','rgba(165,180,252,.35)'],amber:['#f5c46b','#fbdc9c','#3a2705','rgba(245,196,107,.32)'],rose:['#f9a8d4','#fcc9e5','#3d0d27','rgba(249,168,212,.32)']};
 const CGRAD=['linear-gradient(135deg,#1e4a6b,#3f86b3 60%,#7cc0e6)','linear-gradient(135deg,#2a2f38,#59616d 55%,#9aa3ad)','linear-gradient(135deg,#3b2a52,#5d4a8c 55%,#8f7fd0)','linear-gradient(135deg,#5a3418,#9a5a2a 55%,#d49a5a)','linear-gradient(135deg,#14403a,#2f7d70 55%,#6fc7b3)'];
 const S={settings:{},bills:{},debts:{},pays:{},spend:{},goals:{},assets:{}};
@@ -901,18 +928,20 @@ function simulate(debts,extra){
   let ds=debts.filter(d=>isN(d.bal)&&d.bal>0).map(d=>({id:d.id,b:d.bal,r:isN(d.apr)?d.apr/100/12:0,p:isN(d.pay)?d.pay:0,apr:isN(d.apr)?d.apr:0}));
   const budget=ds.reduce((a,d)=>a+d.p,0)+extra;
   const series=[ds.reduce((a,d)=>a+d.b,0)];let interest=0,m=0;
-  if(!ds.length)return{months:0,series,interest:0,ok:true};
-  if(budget<=0)return{months:null,series,interest:0,ok:false};
+  const done={};
+  if(!ds.length)return{months:0,series,interest:0,ok:true,done};
+  if(budget<=0)return{months:null,series,interest:0,ok:false,done};
   while(m<600){
     m++;let pool=budget;
     ds.forEach(d=>{if(d.b>0){const i=d.b*d.r;d.b+=i;interest+=i;}});
     ds.forEach(d=>{if(d.b>0){const p=Math.min(d.p,d.b,pool);d.b-=p;pool-=p;}});
     ds.filter(d=>d.b>0).sort((a,b)=>b.apr-a.apr||a.b-b.b).forEach(d=>{if(pool>0){const p=Math.min(pool,d.b);d.b-=p;pool-=p;}});
+    ds.forEach(d=>{if(d.b<=0.005&&!(d.id in done))done[d.id]=m;});
     const tot=ds.reduce((a,d)=>a+Math.max(0,d.b),0);series.push(tot);
-    if(tot<0.01)return{months:m,series,interest,ok:true};
-    if(m>24&&series[m]>=series[m-12])return{months:null,series,interest,ok:false};
+    if(tot<0.01)return{months:m,series,interest,ok:true,done};
+    if(m>24&&series[m]>=series[m-12])return{months:null,series,interest,ok:false,done};
   }
-  return{months:null,series,interest,ok:false};
+  return{months:null,series,interest,ok:false,done};
 }
 function totals(){
   const bills=list('bills').sort((a,b)=>(a.o??0)-(b.o??0));
@@ -927,9 +956,12 @@ function totals(){
   const start=isN(cfg().start)&&cfg().start>0?cfg().start:debt;
   const by={};bills.forEach(b=>{if(isN(b.amt)&&b.amt>0)by[b.cat]=(by[b.cat]||0)+b.amt;});
   const gaps=debts.filter(d=>!(isN(d.bal)&&d.bal<=0)&&(!isN(d.bal)||!isN(d.apr))).length;
-  const extra=isN(cfg().extra)?cfg().extra:0;
+  const cushion=Math.max(100,Math.round(inc*.05/25)*25);
+  const extraSugg=Math.max(0,Math.floor((inc-out-cushion)/25)*25);
+  const extraAuto=cfg().extraAuto!==false;
+  const extra=extraAuto?extraSugg:(isN(cfg().extra)?cfg().extra:0);
   const base=simulate(debts,0),plan=simulate(debts,extra);
-  return {bills,out,missing,inc,left:inc-out,debts,live,debt,interest,pays,order,start,by,gaps,extra,base,plan};
+  return {bills,out,missing,inc,left:inc-out,debts,live,debt,interest,pays,order,start,by,gaps,extra,extraSugg,extraAuto,cushion,base,plan};
 }
 
 /* ---------- shared bits ---------- */
@@ -951,7 +983,7 @@ function nextBills(T){
 function insights(T){
   const out=[];
   const f=T.debts.find(d=>d.id===T.order[0]);
-  if(T.live.length){const s=simulate(T.debts,100);if(s.ok&&T.base.ok&&T.base.months-s.months>0)out.push({ic:'spark',t:'An extra $100 a month gets you debt-free '+plural(T.base.months-s.months,'month')+' sooner',d:'It would also save about '+money(Math.max(0,T.base.interest-s.interest),false)+' in interest. Try it with the + button in your Debt-free plan.',go:null});}
+  if(T.live.length){const s=simulate(T.debts,100);if(s.ok&&T.base.ok&&T.base.months-s.months>0)out.push({ic:'spark',t:'An extra $100 a month gets you debt-free '+plural(T.base.months-s.months,'month')+' sooner',d:'It would also save about '+money(Math.max(0,T.base.interest-s.interest),false)+' in interest. Your Plan page sets this up for you.',go:'plan'});}
   const worst=T.debts.filter(d=>isN(d.toBal)&&isN(d.pay)&&d.pay>0&&d.toBal/d.pay<.25&&d.bal>0).sort((a,b)=>a.toBal/a.pay-b.toBal/b.pay)[0];
   if(worst)out.push({ic:'info',t:'Only '+money(worst.toBal)+' of your '+money(worst.pay,false)+' '+worst.n+' payment touches the balance',d:'The other '+money(worst.int)+' is interest. Paying a bit more here, or moving it to a lower rate, makes a big difference.',go:'debts'});
   if(T.interest>0)out.push({ic:'pct',t:money(T.interest*12,false)+' a year goes to interest',d:'That’s '+money(T.interest,false)+' every month that doesn’t lower what you owe.'+(f?' '+f.n+' at '+f.apr+'% is the most expensive.':''),go:'debts'});
@@ -959,6 +991,91 @@ function insights(T){
   if(T.missing)out.push({ic:'info',t:plural(T.missing,'expense')+' still need'+(T.missing===1?'s':'')+' an amount',d:'Your left-over number is higher than it really is until these are filled in: '+T.bills.filter(b=>!isN(b.amt)).map(b=>b.n).join(', ')+'.',go:'expenses'});
   const gap=T.debts.filter(d=>isN(d.bal)&&d.bal>0&&!isN(d.apr));if(gap.length)out.push({ic:'info',t:'Add the interest rate for '+gap.map(d=>d.n).join(' and '),d:'Without it, the plan treats it as 0% interest, so your debt-free date may be too early.',go:'debts'});
   return out;
+}
+
+
+/* ---------- debt-free plan ---------- */
+const PLANV=1;
+const isoD=d=>d.toLocaleDateString('en-CA');
+function weekStart(d){const x=d?new Date(d):new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const shortD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});};
+function incomeT(){
+  const inc=S.settings.income||{},P=S.settings.plan||{},ign=new Set(P.ignore||[]),items=inc.items||[];
+  const since=n=>isoD(addDays(new Date(),-n));
+  const pay=items.filter(i=>i.kind==='pay'),extra=items.filter(i=>i.kind==='extra'&&!ign.has(i.id));
+  const first=items.length?items.reduce((a,i)=>i.d<a?i.d:a,items[0].d):null;
+  const span=first?Math.max(1,Math.min(90,(Date.now()-Date.parse(first))/864e5)):0;
+  const sum=a=>a.reduce((s,i)=>s+i.amt,0);
+  return {has:!!inc.updated,updated:inc.updated,pay,extra,payM:span>=45?sum(pay.filter(i=>i.d>=since(90)))/(Math.max(span,30)/30.4):null,
+    extra30:sum(extra.filter(i=>i.d>=since(30))),extra30L:extra.filter(i=>i.d>=since(30))};
+}
+const nameMatch=(a,b)=>{const w=s=>String(s||'').toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2);const A=w(a);return w(b).some(x=>A.includes(x));};
+function buildPlan(T){
+  const ws=weekStart(),we=addDays(ws,6),pws=addDays(ws,-7),todo=[];
+  const focus=T.debts.find(d=>d.id===T.order[0])||T.live.slice().sort((a,b)=>a.bal-b.bal)[0];
+  // bills and debt payments due this week
+  for(let i=0;i<7;i++){const day=addDays(ws,i),dim=new Date(day.getFullYear(),day.getMonth()+1,0).getDate();
+    T.bills.filter(b=>b.due&&!b.budget&&Math.min(b.due,dim)===day.getDate()).forEach(b=>todo.push({id:'b-'+b.id,k:'bill',t:'Pay '+b.n,amt:isN(b.amt)?b.amt:null,d:isoD(day)}));}
+  T.live.forEach(d=>{if(d.nextDue&&d.nextDue>=isoD(ws)&&d.nextDue<=isoD(we)&&!todo.some(x=>nameMatch(x.t,d.n)))todo.push({id:'d-'+d.id,k:'bill',t:'Pay '+d.n,amt:isN(d.minPay)?d.minPay:isN(d.pay)?d.pay:null,d:d.nextDue,nt:isN(d.minPay)?'That’s the minimum due.':''});});
+  // cards over their limit
+  T.debts.filter(d=>d.card&&isN(d.limit)&&d.limit>0&&isN(d.bal)&&d.bal>d.limit).forEach(d=>todo.push({id:'o-'+d.id,k:'warn',t:'Get '+d.n+' back under its limit',amt:Math.ceil(d.bal-d.limit),nt:'It’s '+money(d.bal-d.limit)+' over its '+money(d.limit,false)+' limit. Being over can mean a fee and it hurts your credit score, so pay at least this much on top of the normal payment.'}));
+  // this week's share of the extra
+  const wk=Math.round(T.extra*12/52/5)*5;
+  if(focus&&wk>0)todo.push({id:'x-'+focus.id,k:'extra',t:'Pay an extra '+money(wk,false)+' to '+focus.n,amt:wk,nt:'This week’s share of the '+money(T.extra,false)+' a month going to extra debt. '+(isN(focus.apr)?focus.n+' charges '+focus.apr+'%, the most of anything you owe, so extra money saves the most here.':'')});
+  // extra income that came in last week
+  const I=incomeT(),lw=I.extra.filter(x=>x.d>=isoD(pws)&&x.d<isoD(ws)),lws=lw.reduce((s,x)=>s+x.amt,0);
+  if(focus&&lws>=20)todo.push({id:'i-'+isoD(ws),k:'extra',t:'Send last week’s extra income to '+focus.n,amt:Math.floor(lws),nt:'You got '+money(lws)+' on top of your pay: '+lw.slice(0,3).map(x=>x.n+' ('+money(x.amt,false)+')').join(', ')+(lw.length>3?' and more':'')+'.'});
+  // spending limit for the week
+  const B=budgetsT(T);if(B.limitSum>0)todo.push({id:'s-'+isoD(ws),k:'info',t:'Keep budget spending under '+money(B.limitSum*12/52,false)+' this week',nt:'That’s your '+money(B.limitSum,false)+' monthly budgets split by week. Anything you don’t spend can go to '+(focus?focus.n:'debt')+'.'});
+  // missing info that changes the plan
+  T.live.filter(d=>!isN(d.apr)).forEach(d=>todo.push({id:'a-'+d.id,k:'info',t:'Look up the interest rate for '+d.n,nt:'It’s on the statement or in the lender’s app. Until it’s in, the plan can’t tell where this debt ranks.'}));
+  const rank={bill:0,warn:1,extra:2,info:3};todo.sort((a,b)=>(a.d&&b.d?a.d.localeCompare(b.d):0)||rank[a.k]-rank[b.k]);
+  return {v:PLANV,week:isoD(ws),made:new Date().toISOString(),todo,focus:focus?focus.id:null,extra:T.extra};
+}
+let planBuilding=false;
+function renderPlan(T){
+  const ws=weekStart(),we=addDays(ws,6),P=S.settings.plan||{};
+  if(loaded&&!planBuilding&&T.debts.length&&(P.week!==isoD(ws)||P.v!==PLANV)){planBuilding=true;put('settings','plan',{...buildPlan(T),done:{},ignore:P.ignore||[]});planBuilding=false;return;}
+  const fmt={month:'short',day:'numeric'};
+  $('#plWeek').textContent='Week of '+ws.toLocaleDateString('en-US',fmt)+' – '+we.toLocaleDateString('en-US',fmt);
+  const focus=T.debts.find(d=>d.id===P.focus)||T.debts.find(d=>d.id===T.order[0]);
+  $('#plSub').innerHTML=T.live.length?'Your plan updates itself every Monday from your pay, bills and banks. '+(focus?'Right now every extra dollar goes to <b>'+esc(focus.n)+'</b>.':''):'No debt left. You did it.';
+  // hero
+  const done=T.plan.ok&&T.live.length,months=done?T.plan.months:null,gain=T.base.ok&&T.plan.ok?T.base.months-T.plan.months:null;
+  $('#plHero').innerHTML='<div class="plh"><div><div class="k">You’ll be debt-free by</div><div class="big">'+(T.live.length?done?esc(ymLabel(ymAdd(NOW,months))):'Not yet':'Today')+'</div>'+
+    '<div class="s">'+(done?'That’s <b>'+plural(months,'month')+'</b> from now if you follow the plan. You’ll pay about <b>'+money(T.plan.interest,false)+'</b> in interest on the way.':T.live.length?'Your payments don’t cover the interest yet. Putting a little extra toward debt fixes that.':'Nothing left to pay off.')+'</div></div>'+
+    (T.live.length&&T.extra>0?'<div class="cmp">With no extra<b>'+(T.base.ok?esc(ymLabel(ymAdd(NOW,T.base.months))):'Never')+'</b>'+(gain>0?'<span style="color:var(--sky)">'+plural(gain,'month')+' later, '+money(Math.max(0,T.base.interest-T.plan.interest),false)+' more interest</span>':'')+'</div>':'')+'</div>';
+  // this week
+  const td=P.todo||[],dn=P.done||{},nDone=td.filter(x=>dn[x.id]).length;
+  const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  $('#plTodo').innerHTML='<div class="ch"><div><h3>This week</h3><p>'+(td.length?nDone+' of '+td.length+' done':'Nothing to do this week')+'</p></div></div>'+
+   (td.length?'<div class="tprog"><i style="width:'+(nDone/td.length*100)+'%"></i></div>'+td.map(x=>'<div class="todo '+x.k+(dn[x.id]?' done':'')+'" data-pdone="'+esc(x.id)+'" role="checkbox" aria-checked="'+!!dn[x.id]+'" tabindex="0"><span class="ck">'+CK+'</span><div><div class="tt">'+esc(x.t)+'</div>'+(x.d||x.nt?'<div class="nt">'+(x.d?'Due '+esc(shortD(x.d))+(x.nt?' · ':''):'')+esc(x.nt||'')+'</div>':'')+'</div><div class="am num">'+(isN(x.amt)?money(x.amt,x.amt%1!==0):'')+'</div></div>').join(''):'<div class="empty">Nothing due and nothing extra to do.</div>')+
+   (P.made?'<div style="font-size:12.5px;color:var(--mute);margin-top:10px">Made '+esc(new Date(P.made).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))+'. Tap an item to check it off.</div>':'');
+  // payoff order
+  const ord=T.live.slice().sort((a,b)=>{const x=T.plan.done[a.id],y=T.plan.done[b.id];return (x??9999)-(y??9999)||(b.apr||0)-(a.apr||0);});
+  $('#plOrder').innerHTML='<div class="ch"><div><h3>Order to pay them off</h3><p>Highest interest first. When one is gone, its payment rolls into the next.</p></div></div>'+
+   (ord.length?ord.map((d,i)=>{const m=T.plan.done[d.id];return '<div class="pord'+(focus&&d.id===focus.id?' on':'')+'"><span class="no">'+(i+1)+'</span><div><div class="n">'+esc(d.n)+(focus&&d.id===focus.id?' <span class="st red" style="margin-left:6px">Focus now</span>':'')+'</div><div class="s">'+(isN(d.apr)?d.apr+'% interest':'Interest rate missing')+' · '+money(d.bal,false)+' left</div></div><div class="r">'+(m!=null?esc(ymShort(ymAdd(NOW,m)))+' '+ymAdd(NOW,m).slice(0,4):'—')+'<small>'+(m!=null?'paid off':'not on track')+'</small></div></div>';}).join(''):'<div class="empty">No debts left.</div>');
+  // monthly money
+  const cush=T.left-T.extra;
+  $('#plMoney').innerHTML='<div class="ch"><div><h3>Your month</h3><p>Where your money goes each month</p></div><button class="lnk" data-go="expenses">Edit expenses</button></div>'+
+   '<div class="mrow"><span>Money in</span><b class="num">'+money(T.inc)+'</b></div>'+
+   '<div class="mrow"><span>Bills and expenses (includes '+money(T.pays,false)+' in debt payments)</span><b class="num">−'+money(T.out)+'</b></div>'+
+   '<div class="mrow"><span>Left over</span><b class="num">'+money(T.left)+'</b></div>'+
+   '<div class="stepper" style="margin-top:14px"><div><div class="l">Extra toward debt</div><div class="w">every month</div></div><div class="ctl"><button class="sbtn" data-ex="-25" aria-label="Less extra">−</button><b class="num">'+money(T.extra,false)+'</b><button class="sbtn p" data-ex="25" aria-label="More extra">+</button></div></div>'+
+   '<div style="font-size:13.5px;color:var(--mute);margin-top:8px">'+(T.extraAuto?'Recommended: everything left over except a <b style="color:var(--text)">'+money(T.cushion,false)+'</b> cushion for surprises. Use − and + to change it.':'You picked this amount. The recommended amount is '+money(T.extraSugg,false)+'. <button class="lnk" data-act="extraauto">Use the recommended amount</button>')+'</div>'+
+   '<div class="mrow tot" style="margin-top:8px"><span>Cushion left each month</span><b class="num'+(cush<0?' red':'')+'">'+money(cush)+'</b></div>'+
+   (cush<0?'<div class="callout warn"><svg class="i"><use href="#i-info"/></svg><span>That’s more than you have left over. Lower the extra so you don’t come up short.</span></div>':'')+
+   (T.missing?'<div class="callout warn"><svg class="i"><use href="#i-info"/></svg><span>'+plural(T.missing,'expense')+' still '+(T.missing===1?'needs':'need')+' an amount, so your left-over is really lower than this.</span></div>':'');
+  // income from banks
+  const I=incomeT();
+  $('#plIncome').innerHTML='<div class="ch"><div><h3>Money coming in</h3><p>Seen in your bank accounts</p></div></div>'+
+   (!I.has?'<div class="empty">This fills in after your banks update next. Open Settings → Banks and tap Update now.</div>':
+    '<div class="mrow"><span>Your take-home pay (what you entered)</span><b class="num">'+money(cfg().pay||0)+'</b></div>'+
+    (I.payM!=null?'<div class="mrow"><span>Paychecks your bank actually saw, per month</span><b class="num">'+money(I.payM)+'</b></div>':'')+
+    (I.payM!=null&&Math.abs(I.payM-(cfg().pay||0))>100?'<div class="callout"><svg class="i"><use href="#i-info"/></svg><span>Your paychecks look different from the pay you entered. <button class="lnk" data-act="usepay">Use '+money(I.payM,false)+'</button></span></div>':'')+
+    '<div class="mrow tot"><span>Extra income, last 30 days</span><b class="num" style="color:var(--sky)">'+money(I.extra30)+'</b></div>'+
+    (I.extra30L.length?I.extra30L.slice(0,8).map(x=>'<div class="irow2"><div><div>'+esc(x.n||'Deposit')+'</div><div class="s">'+esc(shortD(x.d))+' · '+esc(x.bank||'')+'</div></div><b class="num">'+money(x.amt)+'</b><button class="del" data-ignx="'+esc(x.id)+'" title="Not extra income" aria-label="Not extra income">×</button></div>').join('')+'<div style="font-size:12.5px;color:var(--mute);margin-top:8px">Freelance, Zelle and other deposits that aren’t your paycheck. Tap × on anything that isn’t really income, like money moved from your own savings.</div>':'<div style="font-size:13.5px;color:var(--mute);margin-top:6px">No extra deposits in the last 30 days.</div>'));
 }
 
 /* ---------- overview ---------- */
@@ -1067,13 +1184,6 @@ function renderOverview(T){
   const L=$('#tLeft');L.textContent=money(T.left);L.className='v num '+(T.left<0?'red':'sky');
   $('#tLeftH').textContent=T.inc?(T.left/T.inc*100).toFixed(0)+'% of what comes in':'after expenses';
   $('#tInt').textContent=money(T.interest);$('#tIntH').textContent=money(T.interest*12,false)+' a year';
-  // plan
-  $('#pExtra').textContent=money(T.extra,false);
-  if(T.plan.ok&&T.live.length){$('#pDate').textContent=ymLabel(ymAdd(NOW,T.plan.months));$('#pSub').textContent='About '+plural(T.plan.months,'month')+' from now · '+money(T.plan.interest,false)+' in interest along the way';}
-  else if(!T.live.length){$('#pDate').textContent='Today';$('#pSub').textContent='No debt left. Nice.';}
-  else{$('#pDate').textContent='Not yet';$('#pSub').textContent='Payments don’t cover the interest. Add a little extra.';}
-  $('#pGain').innerHTML=T.extra>0&&T.base.ok&&T.plan.ok?'With '+money(T.extra,false)+' extra you’re done <b>'+plural(Math.max(0,T.base.months-T.plan.months),'month')+' sooner</b> and save <b>'+money(Math.max(0,T.base.interest-T.plan.interest),false)+'</b> in interest.'+(T.left>0&&T.extra>T.left?' <span style="color:var(--amber)">That’s more than your '+money(T.left,false)+' left over.</span>':''):T.extra>0&&!T.base.ok&&T.plan.ok?'Without the extra you’d never finish. With it, you’re done in '+plural(T.plan.months,'month')+'.':'Tap <b>+</b> to see what putting extra toward debt each month does. You have '+money(Math.max(0,T.left),false)+' left over now.';
-  renderChart(T);
   // debts breakdown
   const ds=T.live.slice().sort((a,b)=>b.bal-a.bal);
   $('#dbSub').textContent=plural(ds.length,'debt')+' · '+money(T.pays,false)+' a month in payments';
@@ -1197,8 +1307,6 @@ function utilCol(u){return u==null?'var(--dim)':u<.3?'var(--sky)':u<.5?'var(--am
 function renderCards(T){
   const cs=cardList(T);
   if(!cs.find(c=>c.id===selCard))selCard=cs[0]?cs[0].id:null;
-  $('#crow').innerHTML=cs.map(c=>face(c,{btn:1,on:c.id===selCard,limit:1})).join('')+
-   '<button class="cc add" data-act="addcard"><svg class="i"><use href="#i-card"/></svg>+ Add a card</button>';
   const c=cs.find(x=>x.id===selCard);
   if(c){const k='debts|'+c.id+'|',u=isN(c.limit)&&c.limit>0&&isN(c.bal)?c.bal/c.limit:null,C=2*Math.PI*80;
     $('#cdet').innerHTML='<div class="ch"><div><h3>'+esc(c.n)+'</h3><p>Tap any number to change it</p></div><button class="lnk" data-uncard="'+esc(c.id)+'">Remove from cards</button></div>'+
@@ -1215,13 +1323,12 @@ function renderCards(T){
      '<div class="acts" style="margin-top:14px"><button class="btn sky" data-logfor="'+esc(c.id)+'"><svg class="i"><use href="#i-up"/></svg>Log a payment</button>'+(c.payoff?'<span style="align-self:center;font-size:14px;color:var(--mute)">Paid off '+esc(c.payoff)+' at this payment</span>':'')+'</div></div></div>';}
   else $('#cdet').innerHTML='<div class="empty">No cards yet. Tap “Add card”, or add one of your debts as a card.</div>';
   $('#clist').innerHTML=cs.length?cs.map((c,i)=>{const u=isN(c.limit)&&c.limit>0&&isN(c.bal)?c.bal/c.limit:null;
-    return '<div class="urow" data-card="'+esc(c.id)+'">'+icon('card',DCOL[T_idx(c)%DCOL.length])+'<div><div class="n">'+esc(c.n)+'</div><div class="s">•••• '+esc(c.last4||'––––')+'</div></div><div class="ubar"><i style="width:'+(u!=null?Math.min(100,u*100):0)+'%;background:'+utilCol(u)+'"></i></div><span class="num" style="font-weight:600;text-align:right">'+money(c.bal,false)+'<span style="display:block;font-size:12.5px;color:var(--mute);font-weight:400">'+(isN(c.limit)?'of '+money(c.limit,false):'limit missing')+'</span></span></div>';}).join(''):'<div class="empty">No cards yet.</div>';
+    return '<div class="urow'+(c.id===selCard?' on':'')+'" data-card="'+esc(c.id)+'" role="button" tabindex="0">'+icon('card',DCOL[T_idx(c)%DCOL.length])+'<div><div class="n">'+esc(c.n)+'</div><div class="s">•••• '+esc(c.last4||'––––')+'</div></div><div class="ubar"><i style="width:'+(u!=null?Math.min(100,u*100):0)+'%;background:'+utilCol(u)+'"></i></div><span class="num" style="font-weight:600;text-align:right">'+money(c.bal,false)+'<span style="display:block;font-size:12.5px;color:var(--mute);font-weight:400">'+(isN(c.limit)?'of '+money(c.limit,false):'limit missing')+'</span></span></div>';}).join(''):'<div class="empty">No cards yet.</div>';
   const bal=cs.reduce((a,c)=>a+(isN(c.bal)?c.bal:0),0),wl=cs.filter(c=>isN(c.limit)&&c.limit>0),lim=wl.reduce((a,c)=>a+c.limit,0),balL=wl.reduce((a,c)=>a+(isN(c.bal)?c.bal:0),0);
   $('#cBal').textContent=money(bal);$('#cBalH').textContent=plural(cs.length,'card');
   $('#cLim').textContent=lim?money(lim,false):'—';$('#cLimH').textContent=wl.length<cs.length?(cs.length-wl.length)+' limit'+(cs.length-wl.length===1?'':'s')+' missing':'across all cards';
   const u=lim?balL/lim:null,cu=$('#cUse');cu.textContent=u!=null?(u*100).toFixed(0)+'%':'—';cu.style.color=u!=null?utilCol(u):'';
   $('#cInt').textContent=money(cs.reduce((a,c)=>a+(isN(c.int)?c.int:0),0));
-  $('#cSub').textContent=cs.length?plural(cs.length,'card')+' · '+money(bal,false)+' owed on them':'Your credit cards. Tap a card to see and edit its details.';
 }
 
 /* ---------- budgets ---------- */
@@ -1435,7 +1542,7 @@ function render(){
   IDX={};T.live.slice().sort((x,y)=>y.bal-x.bal).forEach((d,i)=>IDX[d.id]=i);T.debts.forEach((d,i)=>{if(!(d.id in IDX))IDX[d.id]=T.live.length+i;});
   GI={};{const cs=T.debts.filter(d=>d.card).sort((a,b)=>(a.o??0)-(b.o??0));cs.forEach((d,i)=>GI[d.id]=i);T.debts.filter(d=>!d.card).sort((a,b)=>(a.o??0)-(b.o??0)).forEach((d,i)=>GI[d.id]=cs.length+i);}
   applyNavOrder();applyMobileTabs();
-  renderOverview(T);renderCards(T);renderExpenses(T);renderBudgets(T);renderDebts(T);renderPayments(T);renderGoals(T);renderSettings(T);
+  renderOverview(T);renderPlan(T);renderChart(T);renderCards(T);renderExpenses(T);renderBudgets(T);renderDebts(T);renderPayments(T);renderGoals(T);renderSettings(T);
   const be=$('#bdgEx');be.hidden=!T.missing;be.textContent=T.missing;
   const bd=$('#bdgDe');bd.hidden=!T.gaps;bd.textContent=T.gaps;
   if(key){const el=document.querySelector('[data-f="'+CSS.escape(key)+'"]');if(el&&el!==a){el.value=val;el.focus({preventScroll:true});try{el.setSelectionRange(ss,se);}catch(e){}}}
@@ -1489,7 +1596,7 @@ function morePanel(){
   const hidden=[...navEl.querySelectorAll('.nb.xm[data-v]')].filter(b=>b.dataset.v!=='settings');const set=navEl.querySelector('.nb[data-v="settings"]');
   panel('<h3>More</h3><div class="ql">'+[...hidden,set].filter(Boolean).map(b=>'<button class="btn" data-go="'+b.dataset.v+'">'+b.querySelector('svg').outerHTML+esc(b.querySelector('span').textContent)+'</button>').join('')+'</div>');
 }
-function applyNavOrder(){const o=cfg().nav;if(!Array.isArray(o)||drag)return;const want=o.filter(v=>VIEWS.includes(v)&&v!=='settings');const cur=navOrder().filter(v=>want.includes(v));if(cur.join()===want.join())return;
+function applyNavOrder(){const o=cfg().nav;if(!Array.isArray(o)||drag)return;const want=o.filter(v=>VIEWS.includes(v)&&v!=='settings');VIEWS.filter(v=>v!=='settings'&&!want.includes(v)).forEach(v=>{const i=want.indexOf('overview');want.splice(i<0?0:i+1,0,v);});const cur=navOrder().filter(v=>want.includes(v));if(cur.join()===want.join())return;
   const sep=navEl.querySelector('.navsep');want.forEach(v=>{const b=navEl.querySelector('.nb[data-v="'+v+'"]');if(b)navEl.insertBefore(b,sep);});placePill(false);}
 navEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.nb[data-v]');if(!b||b.dataset.v==='settings'||e.button!==0||matchMedia('(max-width:860px)').matches)return;
   drag={b,y0:e.clientY,top0:b.offsetTop,on:false,id:e.pointerId};});
@@ -1626,7 +1733,9 @@ document.addEventListener('click',e=>{
   if(el=t.closest('[data-seticon]')){const[id,ic]=el.dataset.seticon.split('|');put('debts',id,{...S.debts[id],icon:ic});pickIcon(id);return;}
   if(el=t.closest('[data-setgrad]')){const[id,g]=el.dataset.setgrad.split('|');put('debts',id,{...S.debts[id],grad:+g});pickIcon(id);return;}
   if(el=t.closest('[data-go]')){closeM();go(el.dataset.go,true);return;}
-  if(el=t.closest('[data-card]')){selCard=el.dataset.card;render();if(view!=='cards')go('cards',true);return;}
+  if(el=t.closest('[data-pdone]')){const P=S.settings.plan||{},id=el.dataset.pdone,d={...(P.done||{})};d[id]=!d[id];put('settings','plan',{...P,done:d});return;}
+  if(el=t.closest('[data-ignx]')){const P=S.settings.plan||{},id=el.dataset.ignx;put('settings','plan',{...P,ignore:[...new Set([...(P.ignore||[]),id])].slice(-200)});toast('Won’t count that as extra income',()=>put('settings','plan',P));return;}
+  if(el=t.closest('[data-card]')){selCard=el.dataset.card;render();if(view!=='debts')go('debts',true);setTimeout(()=>{const c=$('#cdet');if(c)c.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});},60);return;}
   if(el=t.closest('[data-uncard]')){const id=el.dataset.uncard,prev=S.debts[id];put('debts',id,{...prev,card:false});toast(prev.n+' removed from cards',()=>put('debts',id,prev));return;}
   if(el=t.closest('[data-spendfor]')){logSpend(el.dataset.spendfor);return;}
   if(el=t.closest('[data-sp]')){logSpend(null,el.dataset.sp);return;}
@@ -1638,7 +1747,7 @@ document.addEventListener('click',e=>{
   if(el=t.closest('[data-delgoal]')){const id=el.dataset.delgoal,prev=S.goals[id];del('goals',id);toast('Deleted '+(prev.n||'goal'),()=>put('goals',id,prev));return;}
   if(el=t.closest('[data-acc]')){const prev=cfg();applyAccent(el.dataset.acc);put('settings','main',{...prev,accent:el.dataset.acc});placePill(false);return;}
   if(el=t.closest('[data-nz]')){nIdx+=+el.dataset.nz;renderNoticed(totals());return;}
-  if(el=t.closest('[data-ex]')){const c=cfg(),v=Math.max(0,Math.min(5000,(isN(c.extra)?c.extra:0)+(+el.dataset.ex)));S.settings={...S.settings,main:{...c,extra:v}};schedule();
+  if(el=t.closest('[data-ex]')){const c=cfg(),cur=totals().extra,v=Math.max(0,Math.min(5000,cur+(+el.dataset.ex)));S.settings={...S.settings,main:{...c,extra:v,extraAuto:false}};schedule();
     clearTimeout(exT);exT=setTimeout(()=>put('settings','main',{...cfg()}),500);return;}
   if(el=t.closest('[data-act]')){const a=el.dataset.act;
     if(a==='addbill'){if(view!=='expenses')go('expenses',true);const id=uid();put('bills',id,{n:'New expense',cat:'Other',amt:null,due:null,o:Date.now()});focusNew('bills|'+id+'|n');}
@@ -1649,11 +1758,14 @@ document.addEventListener('click',e=>{
     else if(a==='addasset'){addAsset();}
     else if(a==='findrec'){findRecurring();}
     else if(a==='findhist'){findHistory();}
+    else if(a==='replan'){const P=S.settings.plan||{},n=buildPlan(totals()),d={};(n.todo||[]).forEach(x=>{if((P.done||{})[x.id])d[x.id]=true;});put('settings','plan',{...n,done:d,ignore:P.ignore||[]});toast('Plan refreshed');}
+    else if(a==='extraauto'){put('settings','main',{...cfg(),extraAuto:true});toast('Using the recommended amount');}
+    else if(a==='usepay'){const I=incomeT();if(I.payM){const prev=cfg();put('settings','main',{...prev,pay:Math.round(I.payM*100)/100});toast('Take-home pay updated',()=>put('settings','main',prev));}}
     else if(a==='applyhist'){applyHistory();}
     else if(a==='applyrec'){applyRecurring();}
     else if(a==='lockdev'){try{localStorage.removeItem('df-key');}catch(x){}KEY='';location.reload();}
     else if(a==='wimport'){if(importBackup($('#wbox').value)){closeM();setTimeout(()=>{flush();inflight.then(()=>refreshBanks(true));},300);}}
-    else if(a==='addcard'){closeM();const id=uid();put('debts',id,{n:'New card',bal:null,apr:null,pay:null,limit:null,card:true,o:Date.now()});selCard=id;if(view!=='cards')go('cards',true);focusNew('debts|'+id+'|bal');toast('Added a card. Rename it on the Debts page.');}
+    else if(a==='addcard'){closeM();const id=uid();put('debts',id,{n:'New card',bal:null,apr:null,pay:null,limit:null,card:true,o:Date.now()});selCard=id;if(view!=='debts')go('debts',true);focusNew('debts|'+id+'|bal');toast('Added a card. Rename it on the Debts page.');}
     else if(a==='addbudget'){const id=uid();put('bills',id,{n:'New budget',cat:'Everyday',amt:null,due:null,budget:true,o:Date.now()});focusNew('bills|'+id+'|n');}
     else if(a==='addgoal'){const id=uid();put('goals',id,{n:'New goal',target:null,saved:0,monthly:0,by:null,o:Date.now()});focusNew('goals|'+id+'|n');}
     else if(a==='startnow'){const T=totals(),prev=cfg();put('settings','main',{...prev,start:T.debt,startAt:today()});toast('Full circle reset to '+money(T.debt,false),()=>put('settings','main',prev));}

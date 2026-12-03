@@ -1169,7 +1169,7 @@ function renderBanks(){
     const ic=a.type==='credit'?'card':a.type==='loan'?'loan':a.type==='depository'?'cash':a.type==='investment'?'chart':'dot';
     return '<div class="acrow">'+icon(ic,a.type==='depository'||a.type==='investment'?'var(--sky)':'var(--red2)')+'<div><div class="n">'+esc(a.institution)+' · '+esc(a.name)+'</div><div class="s">'+(a.mask?'••'+esc(a.mask)+' · ':'')+esc(a.subtype||a.type)+'</div></div><span class="num" style="font-weight:600;text-align:right">'+money(a.balance)+'</span>'+
      '<select class="ed'+(k.kind==='unlinked'?' need':'')+'" data-acct="'+esc(id)+'" aria-label="What this account is">'+(k.kind==='unlinked'?'<option value="unlinked" selected>Choose…</option>':'')+
-     '<option value="checking"'+(val==='checking'?' selected':'')+'>Checking</option><option value="savings"'+(val==='savings'?' selected':'')+'>Savings</option><option value="invest"'+(val==='invest'?' selected':'')+'>Retirement & investing</option>'+ds.map(d=>'<option value="d:'+esc(d.id)+'"'+(val==='d:'+d.id?' selected':'')+'>Debt: '+esc(d.n)+'</option>').join('')+'<option value="ignore"'+(val==='ignore'?' selected':'')+'>Ignore</option></select></div>';}).join(''):'<div class="empty" style="padding:18px 0">No bank accounts yet. Connect one on the Bank connections page, then tap Update now.</div>';
+     '<option value="checking"'+(val==='checking'?' selected':'')+'>Checking</option><option value="savings"'+(val==='savings'?' selected':'')+'>Savings</option><option value="invest"'+(val==='invest'?' selected':'')+'>Retirement & investing</option>'+ds.map(d=>'<option value="d:'+esc(d.id)+'"'+(val==='d:'+d.id?' selected':'')+'>Debt: '+esc(d.n)+'</option>').join('')+(a.type==='credit'||a.type==='loan'?'<option value="newdebt">+ Add as a new debt</option>':'')+'<option value="ignore"'+(val==='ignore'?' selected':'')+'>Ignore</option></select></div>';}).join(''):'<div class="empty" style="padding:18px 0">No bank accounts yet. Connect one on the Bank connections page, then tap Update now.</div>';
 }
 function applyAccent(k){const v=ACC[k]||ACC.sky,r=document.documentElement.style;r.setProperty('--sky',v[0]);r.setProperty('--sky2',v[1]);r.setProperty('--skyink',v[2]);r.setProperty('--skyglow',v[3]);}
 
@@ -1255,10 +1255,14 @@ $('#cols').addEventListener('pointerleave',()=>tip.style.opacity=0);
 const NUMF=new Set(['amt','bal','apr','pay','free','limit','target','start']);
 document.addEventListener('change',e=>{
   const ac=e.target.closest('[data-acct]');
-  if(ac){const v=ac.value,body={account_id:ac.dataset.acct};if(v==='unlinked')return;
+  if(ac){let v=ac.value;const body={account_id:ac.dataset.acct};if(v==='unlinked')return;
+    if(v==='newdebt'){const a=ACCTS[body.account_id]||{},id=uid(),b=isN(a.balance)?Math.abs(a.balance):null;
+      const nm=(String(a.institution||'').replace(/\s+(bank|card services|financial).*$/i,'')+' '+(a.type==='credit'?'Card':'Loan')).trim().slice(0,40);
+      put('debts',id,{n:nm,card:a.type==='credit',bal:b,start:b,limit:isN(a.limit)?a.limit:null,last4:a.mask||null,apr:null,pay:null,o:Date.now()});flush();v='d:'+id;
+      toast('Added '+nm+' to your debts. To count it in the red circle, use Starting point on Overview.');}
     if(v.startsWith('d:')){body.kind='debt';body.id=v.slice(2);}else if(v==='checking'||v==='savings'){body.kind='cash';body.as=v;}else body.kind=v;
     LINKS[body.account_id]=body.kind==='debt'?{kind:'debt',id:body.id}:body.kind==='cash'?{kind:'cash',as:body.as}:{kind:body.kind};
-    api('/api/link',{method:'POST',body:JSON.stringify(body)}).then(()=>{toast('Saved. Updating\u2026');return refreshBanks(true);}).catch(()=>toast('Couldn\u2019t save that'));return;}
+    inflight.then(()=>api('/api/link',{method:'POST',body:JSON.stringify(body)})).then(()=>{if(!/Added/.test($('#tmsg').textContent))toast('Saved. Updating\u2026');return refreshBanks(true);}).catch(()=>toast('Couldn\u2019t save that'));return;}
   const el=e.target.closest('[data-f]');if(!el)return;
   const[col,id,f]=el.dataset.f.split('|');const cur=S[col][id]||{};
   let v=el.value.trim();

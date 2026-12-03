@@ -70,7 +70,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function api(path,opts={}){
   const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-bridge-key':KEY,...(opts.headers||{})}});
   let j={};try{j=await r.json();}catch(e){}
-  if(!r.ok)throw Object.assign(new Error(j.error||('Error '+r.status)),{status:r.status});
+  if(!r.ok)throw Object.assign(new Error((j.error||('Error '+r.status))+(j.hints&&j.hints.length?' \u2014 '+j.hints.join(' '):'')),{status:r.status});
   return j;
 }
 async function load(){
